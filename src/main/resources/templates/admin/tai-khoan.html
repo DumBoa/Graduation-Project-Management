@@ -1,0 +1,326 @@
+<!DOCTYPE html>
+<html lang="vi" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Quản Lý Tài Khoản & Phân Quyền | QL Đồ Án & Hội Đồng</title>
+    <!-- Bootstrap 5 CSS -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+    <!-- Bootstrap Icons -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" rel="stylesheet">
+    <!-- Custom Enterprise Style -->
+    <link rel="stylesheet" th:href="@{/css/style.css}">
+</head>
+<body>
+
+    <!-- Top Navigation Header -->
+    <div th:replace="~{layout/header :: header}"></div>
+
+    <!-- Main Workspace Container -->
+    <main class="app-container">
+
+        <!-- Screen Header Bar -->
+        <div class="screen-header-bar">
+            <div>
+                <h1 class="screen-title">Quản Lý Tài Khoản & Phân Quyền</h1>
+                <p class="screen-desc">Quản lý định danh người dùng, kiểm soát trạng thái kích hoạt, phân quyền truy cập hệ thống (UC1)</p>
+            </div>
+            <div class="header-actions">
+                <button type="button" class="btn-enterprise-primary" data-bs-toggle="modal" data-bs-target="#modalCreateTaiKhoan">
+                    <i class="bi bi-person-plus-fill"></i> Thêm tài khoản mới
+                </button>
+            </div>
+        </div>
+
+        <!-- Flash Messages -->
+        <div th:if="${successMessage}" class="alert alert-success d-flex align-items-center gap-2 py-2 px-3 small rounded-2 mb-3 border-success-subtle" role="alert">
+            <i class="bi bi-check-circle-fill flex-shrink-0 text-success"></i>
+            <span th:text="${successMessage}">Thao tác thành công!</span>
+        </div>
+
+        <div th:if="${errorMessage}" class="alert alert-danger d-flex align-items-center gap-2 py-2 px-3 small rounded-2 mb-3 border-danger-subtle" role="alert">
+            <i class="bi bi-exclamation-circle-fill flex-shrink-0 text-danger"></i>
+            <span th:text="${errorMessage}">Đã xảy ra lỗi!</span>
+        </div>
+
+        <!-- Enterprise Card: Bảng Danh Sách Tài Khoản -->
+        <div class="enterprise-card">
+            <div class="enterprise-card-header">
+                <h2 class="enterprise-card-title">
+                    <i class="bi bi-shield-lock-fill text-primary"></i>
+                    <span>Danh Sách Tài Khoản Người Dùng</span>
+                </h2>
+                <span class="badge bg-light text-secondary border fw-medium" style="font-size: 0.75rem;" th:text="${#lists.size(taiKhoanList)} + ' tài khoản'">0 tài khoản</span>
+            </div>
+
+            <!-- Toolbar: Tìm kiếm & Bộ lọc vai trò, trạng thái -->
+            <div class="grid-toolbar">
+                <form th:action="@{/admin/tai-khoan}" method="get" class="d-flex flex-wrap align-items-center gap-2 w-100">
+                    <div class="grid-search-box" style="width: 280px;">
+                        <i class="bi bi-search grid-search-icon"></i>
+                        <input type="text" name="keyword" th:value="${keyword}" class="grid-search-input" placeholder="Tìm theo username, họ tên, email...">
+                    </div>
+
+                    <div style="width: 180px;">
+                        <select name="vaiTro" class="form-select form-select-sm" style="font-size: 0.8125rem; height: 32px;" onchange="this.form.submit()">
+                            <option value="">-- Tất cả vai trò --</option>
+                            <option value="ROLE_ADMIN" th:selected="${selectedVaiTro == 'ROLE_ADMIN'}">Quản trị viên (Admin)</option>
+                            <option value="ROLE_GIANG_VIEN" th:selected="${selectedVaiTro == 'ROLE_GIANG_VIEN'}">Giảng viên</option>
+                            <option value="ROLE_SINH_VIEN" th:selected="${selectedVaiTro == 'ROLE_SINH_VIEN'}">Sinh viên</option>
+                        </select>
+                    </div>
+
+                    <div style="width: 170px;">
+                        <select name="trangThai" class="form-select form-select-sm" style="font-size: 0.8125rem; height: 32px;" onchange="this.form.submit()">
+                            <option value="">-- Tất cả trạng thái --</option>
+                            <option value="true" th:selected="${selectedTrangThai == true}">Đang hoạt động</option>
+                            <option value="false" th:selected="${selectedTrangThai == false}">Đã bị khóa</option>
+                        </select>
+                    </div>
+
+                    <button type="submit" class="btn-enterprise-secondary" style="height: 32px;">
+                        <i class="bi bi-filter"></i> Lọc dữ liệu
+                    </button>
+
+                    <a th:href="@{/admin/tai-khoan}" th:if="${(keyword != null and keyword != '') or (selectedVaiTro != null and selectedVaiTro != '') or (selectedTrangThai != null)}" class="btn-enterprise-secondary text-danger" style="height: 32px;" title="Xóa bộ lọc">
+                        <i class="bi bi-x-lg"></i> Bỏ lọc
+                    </a>
+                </form>
+            </div>
+
+            <!-- Data Table -->
+            <div class="data-table-wrapper">
+                <table class="enterprise-table">
+                    <thead>
+                        <tr>
+                            <th style="width: 50px; text-align: center;">STT</th>
+                            <th style="width: 150px;">Tên Đăng Nhập</th>
+                            <th>Họ Và Tên</th>
+                            <th>Email Liên Hệ</th>
+                            <th style="width: 140px; text-align: center;">Vai Trò Phân Quyền</th>
+                            <th style="width: 130px; text-align: center;">Trạng Thái</th>
+                            <th style="width: 180px; text-align: right;">Thao Tác</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr th:each="tk, iter : ${taiKhoanList}">
+                            <td style="text-align: center;" class="text-muted" th:text="${iter.count}">1</td>
+                            <td>
+                                <strong class="text-dark font-monospace" th:text="${tk.tenDangNhap}">admin</strong>
+                            </td>
+                            <td>
+                                <span class="fw-medium text-dark" th:text="${tk.hoTen}">Quản Trị Viên</span>
+                            </td>
+                            <td>
+                                <span class="text-secondary small" th:text="${tk.email != null and tk.email != '' ? tk.email : '-'}">admin@edu.vn</span>
+                            </td>
+                            <td style="text-align: center;">
+                                <span th:if="${tk.vaiTro == 'ROLE_ADMIN'}" class="status-pill" style="background-color: #f3e8ff; color: #7e22ce; border-color: #d8b4fe;">
+                                    <i class="bi bi-shield-fill-check"></i> Quản trị viên
+                                </span>
+                                <span th:if="${tk.vaiTro == 'ROLE_GIANG_VIEN'}" class="status-pill status-scheduled">
+                                    <i class="bi bi-person-workspace"></i> Giảng viên
+                                </span>
+                                <span th:if="${tk.vaiTro == 'ROLE_SINH_VIEN'}" class="status-pill status-approved">
+                                    <i class="bi bi-mortarboard"></i> Sinh viên
+                                </span>
+                            </td>
+                            <td style="text-align: center;">
+                                <span th:if="${tk.trangThai}" class="status-pill status-approved">
+                                    <i class="bi bi-check-circle"></i> Hoạt động
+                                </span>
+                                <span th:unless="${tk.trangThai}" class="status-pill status-rejected">
+                                    <i class="bi bi-lock-fill"></i> Đã khóa
+                                </span>
+                            </td>
+                            <td style="text-align: right;">
+                                <div class="action-buttons-group justify-content-end">
+                                    <!-- Toggle Lock / Unlock -->
+                                    <form th:action="@{/admin/tai-khoan/toggle/{id}(id=${tk.taiKhoanId})}" method="post" style="display:inline;">
+                                        <button type="submit" class="btn-action-icon" th:classappend="${tk.trangThai} ? 'text-warning' : 'text-success'" th:title="${tk.trangThai} ? 'Khóa tài khoản' : 'Mở khóa tài khoản'">
+                                            <i class="bi" th:classappend="${tk.trangThai} ? 'bi-lock-fill' : 'bi-unlock-fill'"></i>
+                                        </button>
+                                    </form>
+
+                                    <!-- Reset Password Modal Button -->
+                                    <button type="button" class="btn-action-icon text-info" data-bs-toggle="modal" th:data-bs-target="'#modalResetPass_' + ${tk.taiKhoanId}" title="Đặt lại mật khẩu">
+                                        <i class="bi bi-key-fill"></i>
+                                    </button>
+
+                                    <!-- Edit Modal Button -->
+                                    <button type="button" class="btn-action-icon" data-bs-toggle="modal" th:data-bs-target="'#modalEditTaiKhoan_' + ${tk.taiKhoanId}" title="Chỉnh sửa thông tin">
+                                        <i class="bi bi-pencil"></i>
+                                    </button>
+
+                                    <!-- Delete Button -->
+                                    <form th:action="@{/admin/tai-khoan/delete/{id}(id=${tk.taiKhoanId})}" method="post" style="display:inline;" onsubmit="return confirm('Bạn có chắc chắn muốn xóa tài khoản này? Thao tác không thể hoàn tác!')">
+                                        <button type="submit" class="btn-action-icon btn-action-delete" title="Xóa tài khoản">
+                                            <i class="bi bi-trash"></i>
+                                        </button>
+                                    </form>
+                                </div>
+
+                                <!-- Modal Sửa Tài Khoản -->
+                                <div class="modal fade" th:id="'modalEditTaiKhoan_' + ${tk.taiKhoanId}" tabindex="-1" aria-hidden="true" style="text-align: left;">
+                                    <div class="modal-dialog modal-dialog-centered">
+                                        <div class="modal-content border-0 shadow">
+                                            <div class="modal-header border-bottom py-2 px-3">
+                                                <h5 class="modal-title fs-6 fw-bold">
+                                                    <i class="bi bi-pencil-square text-primary"></i> Sửa Tài Khoản: <span class="text-primary font-monospace" th:text="${tk.tenDangNhap}">user</span>
+                                                </h5>
+                                                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+                                            </div>
+                                            <form th:action="@{/admin/tai-khoan/update/{id}(id=${tk.taiKhoanId})}" method="post">
+                                                <div class="modal-body p-3">
+                                                    <div class="mb-3">
+                                                        <label class="form-label small fw-semibold">Tên đăng nhập</label>
+                                                        <input type="text" class="form-control form-control-sm bg-light" th:value="${tk.tenDangNhap}" readonly>
+                                                        <div class="form-text text-muted" style="font-size: 0.75rem;">Tên đăng nhập không được phép thay đổi.</div>
+                                                    </div>
+
+                                                    <div class="mb-3">
+                                                        <label class="form-label small fw-semibold">Họ và tên <span class="text-danger">*</span></label>
+                                                        <input type="text" name="hoTen" th:value="${tk.hoTen}" class="form-control form-control-sm" required>
+                                                    </div>
+
+                                                    <div class="mb-3">
+                                                        <label class="form-label small fw-semibold">Email liên hệ <span class="text-danger">*</span></label>
+                                                        <input type="email" name="email" th:value="${tk.email}" class="form-control form-control-sm" required>
+                                                    </div>
+
+                                                    <div class="mb-3">
+                                                        <label class="form-label small fw-semibold">Vai trò phân quyền <span class="text-danger">*</span></label>
+                                                        <select name="vaiTro" class="form-select form-select-sm" required>
+                                                            <option value="ROLE_ADMIN" th:selected="${tk.vaiTro == 'ROLE_ADMIN'}">Quản trị viên (ROLE_ADMIN)</option>
+                                                            <option value="ROLE_GIANG_VIEN" th:selected="${tk.vaiTro == 'ROLE_GIANG_VIEN'}">Giảng viên (ROLE_GIANG_VIEN)</option>
+                                                            <option value="ROLE_SINH_VIEN" th:selected="${tk.vaiTro == 'ROLE_SINH_VIEN'}">Sinh viên (ROLE_SINH_VIEN)</option>
+                                                        </select>
+                                                    </div>
+
+                                                    <div class="mb-3">
+                                                        <label class="form-label small fw-semibold">Đổi mật khẩu mới</label>
+                                                        <input type="password" name="matKhau" class="form-control form-control-sm" placeholder="Để trống nếu giữ nguyên mật khẩu cũ">
+                                                    </div>
+
+                                                    <div class="form-check form-switch mb-2">
+                                                        <input class="form-check-input" type="checkbox" name="trangThai" value="true" th:checked="${tk.trangThai}" id="switchTrangThai_${tk.taiKhoanId}">
+                                                        <label class="form-check-label small fw-semibold" for="switchTrangThai_${tk.taiKhoanId}">Kích hoạt hoạt động</label>
+                                                    </div>
+                                                </div>
+                                                <div class="modal-footer border-top py-2 px-3">
+                                                    <button type="button" class="btn btn-sm btn-outline-secondary" data-bs-dismiss="modal">Hủy</button>
+                                                    <button type="submit" class="btn btn-sm btn-primary">
+                                                        <i class="bi bi-save"></i> Cập nhật
+                                                    </button>
+                                                </div>
+                                            </form>
+                                        </div>
+                                    </div>
+                                </div>
+
+                                <!-- Modal Reset Mật Khẩu -->
+                                <div class="modal fade" th:id="'modalResetPass_' + ${tk.taiKhoanId}" tabindex="-1" aria-hidden="true" style="text-align: left;">
+                                    <div class="modal-dialog modal-sm modal-dialog-centered">
+                                        <div class="modal-content border-0 shadow">
+                                            <div class="modal-header border-bottom py-2 px-3">
+                                                <h5 class="modal-title fs-6 fw-bold">
+                                                    <i class="bi bi-key-fill text-warning"></i> Đặt lại mật khẩu
+                                                </h5>
+                                                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+                                            </div>
+                                            <form th:action="@{/admin/tai-khoan/reset-password/{id}(id=${tk.taiKhoanId})}" method="post">
+                                                <div class="modal-body p-3">
+                                                    <p class="small text-muted mb-2">Đặt lại mật khẩu cho tài khoản: <strong class="text-dark" th:text="${tk.tenDangNhap}">user</strong></p>
+                                                    <div class="mb-2">
+                                                        <label class="form-label small fw-semibold">Mật khẩu mới</label>
+                                                        <input type="text" name="matKhauMoi" class="form-control form-control-sm font-monospace" value="123456" required>
+                                                        <div class="form-text text-muted" style="font-size: 0.75rem;">Mặc định gợi ý là 123456.</div>
+                                                    </div>
+                                                </div>
+                                                <div class="modal-footer border-top py-2 px-3">
+                                                    <button type="button" class="btn btn-sm btn-outline-secondary" data-bs-dismiss="modal">Hủy</button>
+                                                    <button type="submit" class="btn btn-sm btn-warning">
+                                                        <i class="bi bi-check2"></i> Xác nhận
+                                                    </button>
+                                                </div>
+                                            </form>
+                                        </div>
+                                    </div>
+                                </div>
+                            </td>
+                        </tr>
+                        <tr th:if="${#lists.isEmpty(taiKhoanList)}">
+                            <td colspan="7" class="text-center py-4 text-muted">
+                                <i class="bi bi-inbox fs-3 d-block mb-1"></i>
+                                Không tìm thấy tài khoản người dùng nào phù hợp.
+                            </td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+
+        <!-- Modal Thêm Tài Khoản Mới -->
+        <div class="modal fade" id="modalCreateTaiKhoan" tabindex="-1" aria-hidden="true">
+            <div class="modal-dialog modal-dialog-centered">
+                <div class="modal-content border-0 shadow">
+                    <div class="modal-header border-bottom py-2 px-3">
+                        <h5 class="modal-title fs-6 fw-bold">
+                            <i class="bi bi-person-plus-fill text-primary"></i> Thêm Tài Khoản Người Dùng Mới
+                        </h5>
+                        <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+                    </div>
+                    <form th:action="@{/admin/tai-khoan/create}" th:object="${newTaiKhoan}" method="post">
+                        <div class="modal-body p-3">
+                            <div class="mb-3">
+                                <label class="form-label small fw-semibold">Tên đăng nhập <span class="text-danger">*</span></label>
+                                <input type="text" th:field="*{tenDangNhap}" class="form-control form-control-sm" placeholder="VD: canbo_cntt, sv_nguyenvanb" required>
+                            </div>
+
+                            <div class="mb-3">
+                                <label class="form-label small fw-semibold">Mật khẩu ban đầu</label>
+                                <input type="password" th:field="*{matKhau}" class="form-control form-control-sm" placeholder="Để trống nếu dùng mặc định là 123456">
+                            </div>
+
+                            <div class="mb-3">
+                                <label class="form-label small fw-semibold">Họ và tên <span class="text-danger">*</span></label>
+                                <input type="text" th:field="*{hoTen}" class="form-control form-control-sm" placeholder="VD: Nguyễn Văn A" required>
+                            </div>
+
+                            <div class="mb-3">
+                                <label class="form-label small fw-semibold">Email liên hệ <span class="text-danger">*</span></label>
+                                <input type="email" th:field="*{email}" class="form-control form-control-sm" placeholder="VD: nguyenvana@edu.vn" required>
+                            </div>
+
+                            <div class="mb-3">
+                                <label class="form-label small fw-semibold">Vai trò phân quyền <span class="text-danger">*</span></label>
+                                <select th:field="*{vaiTro}" class="form-select form-select-sm" required>
+                                    <option value="">-- Chọn vai trò --</option>
+                                    <option value="ROLE_ADMIN">Quản trị viên (ROLE_ADMIN)</option>
+                                    <option value="ROLE_GIANG_VIEN">Giảng viên (ROLE_GIANG_VIEN)</option>
+                                    <option value="ROLE_SINH_VIEN">Sinh viên (ROLE_SINH_VIEN)</option>
+                                </select>
+                            </div>
+
+                            <div class="form-check form-switch mb-2">
+                                <input class="form-check-input" type="checkbox" th:field="*{trangThai}" id="switchNewTrangThai" checked>
+                                <label class="form-check-label small fw-semibold" for="switchNewTrangThai">Kích hoạt ngay khi tạo</label>
+                            </div>
+                        </div>
+                        <div class="modal-footer border-top py-2 px-3">
+                            <button type="button" class="btn btn-sm btn-outline-secondary" data-bs-dismiss="modal">Hủy</button>
+                            <button type="submit" class="btn btn-sm btn-enterprise-primary">
+                                <i class="bi bi-check-lg"></i> Thêm tài khoản
+                            </button>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+
+    </main>
+
+    <!-- Bootstrap 5 Bundle JS -->
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+</body>
+</html>

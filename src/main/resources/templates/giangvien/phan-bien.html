@@ -1,0 +1,172 @@
+<!DOCTYPE html>
+<html lang="vi" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Chấm Phản Biện Đồ Án | Cán Bộ Giảng Viên</title>
+    <!-- Bootstrap 5 CSS -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+    <!-- Bootstrap Icons -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" rel="stylesheet">
+    <!-- Custom Enterprise Utility Design System Style -->
+    <link rel="stylesheet" th:href="@{/css/style.css}">
+</head>
+<body>
+
+    <!-- Top Navigation Header -->
+    <div th:replace="~{layout/header :: header}"></div>
+
+    <!-- Main Workspace Container -->
+    <main class="app-container">
+
+        <!-- Screen Header Bar -->
+        <div class="screen-header-bar">
+            <div>
+                <h1 class="screen-title">Đánh Giá & Chấm Điểm Phản Biện</h1>
+                <p class="screen-desc">Xem xét tài liệu báo cáo của sinh viên, đưa ra nhận xét độc lập và chấm điểm điều kiện bảo vệ</p>
+            </div>
+        </div>
+
+        <!-- Flash Messages -->
+        <div th:if="${successMessage}" class="alert alert-success d-flex align-items-center gap-2 py-2 px-3 small rounded-2 mb-3 border-success-subtle" role="alert">
+            <i class="bi bi-check-circle-fill flex-shrink-0 text-success"></i>
+            <span th:text="${successMessage}">Thao tác thành công!</span>
+        </div>
+
+        <div th:if="${errorMessage}" class="alert alert-danger d-flex align-items-center gap-2 py-2 px-3 small rounded-2 mb-3 border-danger-subtle" role="alert">
+            <i class="bi bi-exclamation-circle-fill flex-shrink-0 text-danger"></i>
+            <span th:text="${errorMessage}">Đã xảy ra lỗi!</span>
+        </div>
+
+        <!-- Enterprise Card: Danh Sách Đồ Án Cần Phản Biện -->
+        <div class="enterprise-card">
+            <div class="enterprise-card-header">
+                <h2 class="enterprise-card-title">
+                    <i class="bi bi-pencil-square text-primary"></i>
+                    <span>Danh Sách Đồ Án Được Phân Công Phản Biện</span>
+                </h2>
+                <span class="badge bg-light text-secondary border fw-medium" style="font-size: 0.75rem;" th:text="${#lists.size(phanBienList)} + ' đồ án'">0 đồ án</span>
+            </div>
+
+            <div class="data-table-wrapper">
+                <table class="enterprise-table">
+                    <thead>
+                        <tr>
+                            <th style="width: 50px; text-align: center;">STT</th>
+                            <th style="min-width: 170px;">Sinh Viên</th>
+                            <th style="min-width: 250px;">Đề Tài Đồ Án</th>
+                            <th style="min-width: 160px;">GV Hướng Dẫn</th>
+                            <th style="min-width: 150px;">Báo Cáo Sinh Viên</th>
+                            <th style="width: 110px; text-align: center;">Điểm Chấm</th>
+                            <th style="width: 130px; text-align: center;">Kết Luận</th>
+                            <th style="width: 140px; text-align: right;">Thao Tác</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr th:each="pb, iter : ${phanBienList}">
+                            <td style="text-align: center;" class="text-muted" th:text="${iter.count}">1</td>
+                            <td>
+                                <div class="fw-semibold text-dark" th:text="${pb.tenSinhVien}">Lê Quang C</div>
+                                <small class="text-muted font-monospace" style="font-size: 0.72rem;" th:text="'MSSV: ' + ${pb.maSinhVien} + ' (' + ${pb.lopSinhVien} + ')'">MSSV: 20210001</small>
+                            </td>
+                            <td>
+                                <div class="fw-medium text-dark mb-1" th:text="${pb.tenDeTai}">Tên đề tài</div>
+                                <span class="badge bg-light text-primary border font-monospace" style="font-size: 0.7rem;" th:text="${pb.maDeTai}">DT001</span>
+                            </td>
+                            <td>
+                                <span class="small text-secondary" th:text="${pb.tenGvHuongDan}">TS. Nguyễn Văn A</span>
+                            </td>
+                            <td>
+                                <a th:if="${pb.filePathHoSo != null and pb.filePathHoSo != ''}" th:href="${pb.filePathHoSo}" target="_blank" class="small text-decoration-none text-primary fw-medium d-inline-flex align-items-center gap-1">
+                                    <i class="bi bi-file-earmark-pdf"></i> Xem báo cáo
+                                </a>
+                                <span th:unless="${pb.filePathHoSo != null and pb.filePathHoSo != ''}" class="small text-muted fst-italic">Chưa có link</span>
+                            </td>
+                            <td style="text-align: center;">
+                                <strong th:if="${pb.diem != null}" class="fs-6 font-monospace text-dark" th:text="${pb.diem}">8.5</strong>
+                                <span th:unless="${pb.diem != null}" class="small text-muted fst-italic">Chưa chấm</span>
+                            </td>
+                            <td style="text-align: center;">
+                                <span th:if="${pb.ketLuan == 'DAT'}" class="status-pill status-approved">
+                                    <i class="bi bi-check-circle-fill me-1"></i> Đạt (&ge;5.0)
+                                </span>
+                                <span th:if="${pb.ketLuan == 'KHONG_DAT'}" class="status-pill status-danger">
+                                    <i class="bi bi-x-circle-fill me-1"></i> Không đạt
+                                </span>
+                                <span th:if="${pb.ketLuan == 'CHUA_CHAM'}" class="status-pill status-pending">
+                                    <i class="bi bi-hourglass-split me-1"></i> Chưa chấm
+                                </span>
+                            </td>
+                            <td style="text-align: right;">
+                                <button type="button" class="btn btn-sm btn-outline-primary py-1 px-2" style="font-size: 0.75rem;"
+                                        data-bs-toggle="modal" th:data-bs-target="'#modalChamDiem_' + ${pb.phanBienId}">
+                                    <i class="bi bi-pencil-square me-1"></i>
+                                    <span th:text="${pb.diem != null ? 'Sửa điểm' : 'Chấm điểm'}">Chấm điểm</span>
+                                </button>
+
+                                <!-- Modal Chấm Điểm Phản Biện -->
+                                <div class="modal fade" th:id="'modalChamDiem_' + ${pb.phanBienId}" tabindex="-1" aria-hidden="true" style="text-align: left;">
+                                    <div class="modal-dialog modal-dialog-centered modal-lg">
+                                        <div class="modal-content border" style="border-radius: var(--radius-sm);">
+                                            <form th:action="@{'/giang-vien/phan-bien/cham-diem/' + ${pb.phanBienId}}" method="post">
+                                                <div class="modal-header py-2 px-3 border-bottom">
+                                                    <h5 class="modal-title fs-6 fw-bold text-dark">
+                                                        <i class="bi bi-pencil-square text-primary me-1"></i> Nhập Điểm & Đánh Giá Phản Biện
+                                                    </h5>
+                                                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+                                                </div>
+                                                <div class="modal-body p-3">
+                                                    <div class="p-3 bg-light rounded border mb-3 small">
+                                                        <div class="mb-1">Đề tài: <strong class="text-dark" th:text="${pb.tenDeTai}">Tên đề tài</strong></div>
+                                                        <div class="mb-1">Sinh viên: <span class="fw-semibold text-primary" th:text="${pb.tenSinhVien}">Lê Quang C</span> (<span th:text="${pb.maSinhVien}">20210001</span>)</div>
+                                                        <div>Cán bộ hướng dẫn: <span class="text-secondary" th:text="${pb.tenGvHuongDan}">TS. Nguyễn Văn A</span></div>
+                                                    </div>
+
+                                                    <div class="row g-2 mb-3">
+                                                        <div class="col-sm-6">
+                                                            <label class="form-label small fw-semibold text-secondary mb-1">
+                                                                Điểm Phản Biện (Thang điểm 10) <span class="text-danger">*</span>
+                                                            </label>
+                                                            <input type="number" step="0.1" min="0" max="10" name="diem" th:value="${pb.diem}" class="form-control form-control-sm font-monospace fs-6 fw-bold" placeholder="Ví dụ: 8.5" required>
+                                                            <small class="text-muted" style="font-size: 0.7rem;">Quy định: Điểm &ge; 5.0 sẽ được công nhận ĐẠT để ra hội đồng bảo vệ.</small>
+                                                        </div>
+                                                        <div class="col-sm-6">
+                                                            <label class="form-label small fw-semibold text-secondary mb-1">Link File Phiếu Nhận Xét (Nếu có)</label>
+                                                            <input type="url" name="filePhanBien" th:value="${pb.filePhanBien}" class="form-control form-control-sm" placeholder="https://drive.google.com/...">
+                                                        </div>
+                                                    </div>
+
+                                                    <div class="mb-2">
+                                                        <label class="form-label small fw-semibold text-secondary mb-1">Nhận xét chi tiết của phản biện</label>
+                                                        <textarea name="nhanXet" rows="4" class="form-control form-control-sm" placeholder="Nhận xét về ưu điểm, hạn chế, tính thực tiễn và câu hỏi phản biện..." th:text="${pb.nhanXet}"></textarea>
+                                                    </div>
+                                                </div>
+                                                <div class="modal-footer py-2 px-3 bg-light border-top">
+                                                    <button type="button" class="btn-enterprise-secondary" data-bs-dismiss="modal">Hủy bỏ</button>
+                                                    <button type="submit" class="btn-enterprise-primary">Lưu kết quả phản biện</button>
+                                                </div>
+                                            </form>
+                                        </div>
+                                    </div>
+                                </div>
+
+                            </td>
+                        </tr>
+
+                        <tr th:if="${#lists.isEmpty(phanBienList)}">
+                            <td colspan="8" class="text-center py-5 text-muted">
+                                <i class="bi bi-inbox fs-2 d-block mb-2 text-secondary"></i>
+                                <span>Bạn chưa được phân công phản biện đồ án nào</span>
+                            </td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+
+    </main>
+
+    <!-- Bootstrap 5 JS Bundle -->
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+</body>
+</html>

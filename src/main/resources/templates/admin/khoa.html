@@ -1,0 +1,240 @@
+<!DOCTYPE html>
+<html lang="vi" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Quản Lý Khoa & Bộ Môn | QL Đồ Án & Hội Đồng</title>
+    <!-- Bootstrap 5 CSS -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+    <!-- Bootstrap Icons -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" rel="stylesheet">
+    <!-- Custom Enterprise Utility Design System Style -->
+    <link rel="stylesheet" th:href="@{/css/style.css}">
+</head>
+<body>
+
+    <!-- Top Navigation Header (Header-driven Layout) -->
+    <div th:replace="~{layout/header :: header}"></div>
+
+    <!-- Main Workspace Container (Max ~1440px) -->
+    <main class="app-container">
+
+        <!-- Screen Header Bar -->
+        <div class="screen-header-bar">
+            <div>
+                <h1 class="screen-title">Quản Lý Khoa & Bộ Môn</h1>
+                <p class="screen-desc">Thiết lập các đơn vị đào tạo, quản lý giảng viên và sinh viên trực thuộc trong hệ thống</p>
+            </div>
+            <div class="header-actions">
+                <button type="button" class="btn-enterprise-primary" data-bs-toggle="modal" data-bs-target="#modalCreateKhoa">
+                    <i class="bi bi-plus-lg"></i> Thêm Khoa / Bộ môn mới
+                </button>
+            </div>
+        </div>
+
+        <!-- Flash Messages (Alerts) -->
+        <div th:if="${successMessage}" class="alert alert-success d-flex align-items-center gap-2 py-2 px-3 small rounded-2 mb-3 border-success-subtle" role="alert">
+            <i class="bi bi-check-circle-fill flex-shrink-0 text-success"></i>
+            <span th:text="${successMessage}">Thao tác thành công!</span>
+        </div>
+
+        <div th:if="${errorMessage}" class="alert alert-danger d-flex align-items-center gap-2 py-2 px-3 small rounded-2 mb-3 border-danger-subtle" role="alert">
+            <i class="bi bi-exclamation-circle-fill flex-shrink-0 text-danger"></i>
+            <span th:text="${errorMessage}">Đã xảy ra lỗi!</span>
+        </div>
+
+        <!-- Enterprise Card: Bảng Dữ Liệu Khoa -->
+        <div class="enterprise-card">
+            <div class="enterprise-card-header">
+                <h2 class="enterprise-card-title">
+                    <i class="bi bi-diagram-2 text-primary"></i>
+                    <span>Danh Sách Khoa & Bộ Môn</span>
+                </h2>
+                <span class="badge bg-light text-secondary border fw-medium" style="font-size: 0.75rem;" th:text="${#lists.size(khoaList)} + ' đơn vị'">2 đơn vị</span>
+            </div>
+
+            <!-- Toolbar: Tìm kiếm & Làm mới -->
+            <div class="grid-toolbar">
+                <form th:action="@{/admin/khoa}" method="get" class="d-flex align-items-center gap-2">
+                    <div class="grid-search-box" style="width: 300px;">
+                        <i class="bi bi-search grid-search-icon"></i>
+                        <input type="text" name="keyword" th:value="${keyword}" class="grid-search-input" placeholder="Tìm theo mã hoặc tên khoa...">
+                    </div>
+                    <button type="submit" class="btn-enterprise-secondary" style="height: 32px;">
+                        <i class="bi bi-search"></i> Tìm kiếm
+                    </button>
+                    <a th:href="@{/admin/khoa}" th:if="${keyword != null and keyword != ''}" class="btn-enterprise-secondary text-danger" style="height: 32px;" title="Xóa bộ lọc">
+                        <i class="bi bi-x-lg"></i>
+                    </a>
+                </form>
+            </div>
+
+            <!-- Data Table (Medium-Dense) -->
+            <div class="data-table-wrapper">
+                <table class="enterprise-table">
+                    <thead>
+                        <tr>
+                            <th style="width: 60px; text-align: center;">STT</th>
+                            <th style="width: 140px;">Mã Khoa</th>
+                            <th>Tên Khoa / Bộ Môn</th>
+                            <th>Mô Tả Chức Năng</th>
+                            <th style="width: 130px; text-align: center;">Giảng Viên</th>
+                            <th style="width: 130px; text-align: center;">Sinh Viên</th>
+                            <th style="width: 140px; text-align: right;">Thao Tác</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr th:each="k, iter : ${khoaList}">
+                            <td style="text-align: center;" class="text-muted" th:text="${iter.count}">1</td>
+                            <td>
+                                <strong class="text-primary font-monospace" th:text="${k.maKhoa}">CNTT</strong>
+                            </td>
+                            <td>
+                                <div class="fw-semibold text-dark" th:text="${k.tenKhoa}">Khoa Công nghệ thông tin</div>
+                            </td>
+                            <td>
+                                <span class="text-secondary small" th:text="${k.moTa != null and k.moTa != '' ? k.moTa : 'Chưa có mô tả'}">Đào tạo kỹ sư CNTT</span>
+                            </td>
+                            <td style="text-align: center;">
+                                <span class="status-pill status-scheduled" th:text="${k.soLuongGiangVien} + ' cán bộ'">2 cán bộ</span>
+                            </td>
+                            <td style="text-align: center;">
+                                <span class="status-pill status-approved" th:text="${k.soLuongSinhVien} + ' SV'">2 SV</span>
+                            </td>
+                            <td style="text-align: right;">
+                                <div class="d-inline-flex gap-1">
+                                    <!-- Nút Sửa (Mở Modal) -->
+                                    <button type="button" class="btn btn-sm btn-outline-primary py-0 px-2" style="font-size: 0.75rem;"
+                                            data-bs-toggle="modal" th:data-bs-target="'#modalEditKhoa_' + ${k.khoaBoMonId}">
+                                        <i class="bi bi-pencil-square"></i> Sửa
+                                    </button>
+
+                                    <!-- Nút Xóa (Mở Modal Xác Nhận) -->
+                                    <button type="button" class="btn btn-sm btn-outline-danger py-0 px-2" style="font-size: 0.75rem;"
+                                            data-bs-toggle="modal" th:data-bs-target="'#modalDeleteKhoa_' + ${k.khoaBoMonId}">
+                                        <i class="bi bi-trash"></i> Xóa
+                                    </button>
+                                </div>
+
+                                <!-- Modal Sửa Khoa -->
+                                <div class="modal fade" th:id="'modalEditKhoa_' + ${k.khoaBoMonId}" tabindex="-1" aria-hidden="true" style="text-align: left;">
+                                    <div class="modal-dialog modal-dialog-centered">
+                                        <div class="modal-content border" style="border-radius: var(--radius-sm);">
+                                            <form th:action="@{'/admin/khoa/update/' + ${k.khoaBoMonId}}" method="post">
+                                                <div class="modal-header py-2 px-3 border-bottom">
+                                                    <h5 class="modal-title fs-6 fw-bold text-dark">
+                                                        <i class="bi bi-pencil-square text-primary me-1"></i> Chỉnh Sửa Khoa / Bộ Môn
+                                                    </h5>
+                                                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+                                                </div>
+                                                <div class="modal-body p-3">
+                                                    <div class="mb-3">
+                                                        <label class="form-label small fw-semibold text-secondary mb-1">Mã Khoa <span class="text-danger">*</span></label>
+                                                        <input type="text" name="maKhoa" th:value="${k.maKhoa}" class="form-control form-control-sm font-monospace" required maxlength="20">
+                                                    </div>
+                                                    <div class="mb-3">
+                                                        <label class="form-label small fw-semibold text-secondary mb-1">Tên Khoa / Bộ Môn <span class="text-danger">*</span></label>
+                                                        <input type="text" name="tenKhoa" th:value="${k.tenKhoa}" class="form-control form-control-sm" required maxlength="100">
+                                                    </div>
+                                                    <div class="mb-2">
+                                                        <label class="form-label small fw-semibold text-secondary mb-1">Mô tả chức năng</label>
+                                                        <textarea name="moTa" rows="3" class="form-control form-control-sm" th:text="${k.moTa}"></textarea>
+                                                    </div>
+                                                </div>
+                                                <div class="modal-footer py-2 px-3 bg-light border-top">
+                                                    <button type="button" class="btn-enterprise-secondary" data-bs-dismiss="modal">Hủy bỏ</button>
+                                                    <button type="submit" class="btn-enterprise-primary">Lưu thay đổi</button>
+                                                </div>
+                                            </form>
+                                        </div>
+                                    </div>
+                                </div>
+
+                                <!-- Modal Xác Nhận Xóa Khoa -->
+                                <div class="modal fade" th:id="'modalDeleteKhoa_' + ${k.khoaBoMonId}" tabindex="-1" aria-hidden="true" style="text-align: left;">
+                                    <div class="modal-dialog modal-dialog-centered modal-sm">
+                                        <div class="modal-content border" style="border-radius: var(--radius-sm);">
+                                            <form th:action="@{'/admin/khoa/delete/' + ${k.khoaBoMonId}}" method="post">
+                                                <div class="modal-header py-2 px-3 border-bottom">
+                                                    <h5 class="modal-title fs-6 fw-bold text-danger">
+                                                        <i class="bi bi-exclamation-triangle-fill me-1"></i> Xác Nhận Xóa
+                                                    </h5>
+                                                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+                                                </div>
+                                                <div class="modal-body p-3">
+                                                    <p class="small text-secondary mb-1">Bạn có chắc chắn muốn xóa đơn vị sau?</p>
+                                                    <strong class="text-dark d-block mb-2" th:text="${k.tenKhoa} + ' (' + ${k.maKhoa} + ')'">Khoa CNTT</strong>
+                                                    <div class="alert alert-warning py-1 px-2 small mb-0" style="font-size: 0.75rem;">
+                                                        <i class="bi bi-info-circle"></i> Hệ thống chỉ cho phép xóa nếu không có giảng viên hoặc sinh viên trực thuộc.
+                                                    </div>
+                                                </div>
+                                                <div class="modal-footer py-2 px-3 bg-light border-top">
+                                                    <button type="button" class="btn-enterprise-secondary" data-bs-dismiss="modal">Hủy</button>
+                                                    <button type="submit" class="btn btn-sm btn-danger py-1 px-3 fw-semibold">Xóa vĩnh viễn</button>
+                                                </div>
+                                            </form>
+                                        </div>
+                                    </div>
+                                </div>
+
+                            </td>
+                        </tr>
+
+                        <!-- Empty State -->
+                        <tr th:if="${#lists.isEmpty(khoaList)}">
+                            <td colspan="7" class="text-center py-5 text-muted">
+                                <i class="bi bi-inbox fs-2 d-block mb-2 text-secondary"></i>
+                                <span class="fw-semibold">Không tìm thấy Khoa / Bộ môn nào phù hợp</span>
+                                <div class="small mt-1 text-muted" th:if="${keyword != null and keyword != ''}">
+                                    Từ khóa tìm kiếm: "<span th:text="${keyword}"></span>"
+                                </div>
+                            </td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+
+    </main>
+
+    <!-- Modal Thêm Khoa Mới -->
+    <div class="modal fade" id="modalCreateKhoa" tabindex="-1" aria-hidden="true">
+        <div class="modal-dialog modal-dialog-centered">
+            <div class="modal-content border" style="border-radius: var(--radius-sm);">
+                <form th:action="@{/admin/khoa/create}" method="post" th:object="${newKhoa}">
+                    <div class="modal-header py-2 px-3 border-bottom">
+                        <h5 class="modal-title fs-6 fw-bold text-dark">
+                            <i class="bi bi-plus-circle text-primary me-1"></i> Thêm Khoa / Bộ Môn Mới
+                        </h5>
+                        <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+                    </div>
+                    <div class="modal-body p-3">
+                        <div class="mb-3">
+                            <label class="form-label small fw-semibold text-secondary mb-1">Mã Khoa (Viết tắt) <span class="text-danger">*</span></label>
+                            <input type="text" th:field="*{maKhoa}" class="form-control form-control-sm font-monospace text-uppercase" placeholder="Ví dụ: CNTT, HTTT, KTPM" required maxlength="20">
+                            <small class="text-muted" style="font-size: 0.7rem;">Mã khoa phải là duy nhất trên hệ thống.</small>
+                        </div>
+                        <div class="mb-3">
+                            <label class="form-label small fw-semibold text-secondary mb-1">Tên Khoa / Bộ Môn <span class="text-danger">*</span></label>
+                            <input type="text" th:field="*{tenKhoa}" class="form-control form-control-sm" placeholder="Ví dụ: Khoa Công nghệ thông tin" required maxlength="100">
+                        </div>
+                        <div class="mb-2">
+                            <label class="form-label small fw-semibold text-secondary mb-1">Mô tả chức năng & nhiệm vụ</label>
+                            <textarea th:field="*{moTa}" rows="3" class="form-control form-control-sm" placeholder="Mô tả ngành nghề, đào tạo..."></textarea>
+                        </div>
+                    </div>
+                    <div class="modal-footer py-2 px-3 bg-light border-top">
+                        <button type="button" class="btn-enterprise-secondary" data-bs-dismiss="modal">Hủy bỏ</button>
+                        <button type="submit" class="btn-enterprise-primary">
+                            <i class="bi bi-check-lg"></i> Thêm đơn vị
+                        </button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <!-- Bootstrap 5 JS Bundle -->
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+</body>
+</html>

@@ -1,0 +1,886 @@
+<!DOCTYPE html>
+<html lang="vi" xmlns:th="http://www.thymeleaf.org" xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Lịch Bảo Vệ Đồ Án | QL Đồ Án & Hội Đồng</title>
+    <!-- Bootstrap 5 CSS -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+    <!-- Bootstrap Icons -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" rel="stylesheet">
+    <!-- Custom Enterprise Utility Design System Style -->
+    <link rel="stylesheet" th:href="@{/css/style.css}">
+</head>
+<body>
+
+    <!-- Top Navigation Header -->
+    <div th:replace="~{layout/header :: header}"></div>
+
+    <!-- Main Workspace Container (Compact Laptop Fit) -->
+    <main class="cal-page-container">
+
+        <!-- Screen Header Bar with Actions & View Switcher -->
+        <div class="cal-screen-header">
+            <div>
+                <h1 class="screen-title">Lịch Bảo Vệ Đồ Án Tốt Nghiệp</h1>
+                <p class="screen-desc">Thời khóa biểu hội đồng, phân bổ ca bảo vệ trực quan theo tuần và phòng chấm</p>
+            </div>
+            <div class="header-actions d-flex align-items-center gap-2">
+                <!-- Chuyển đổi View: Lịch Tuần / Danh Sách -->
+                <div class="btn-group" role="group">
+                    <button type="button" class="btn btn-sm btn-outline-primary active py-1 px-2" style="font-size: 0.775rem;" id="btnToggleCalendarView">
+                        <i class="bi bi-calendar-week me-1"></i> Lịch Tuần
+                    </button>
+                    <button type="button" class="btn btn-sm btn-outline-primary py-1 px-2" style="font-size: 0.775rem;" id="btnToggleTableView">
+                        <i class="bi bi-table me-1"></i> Bảng Chi Tiết
+                    </button>
+                </div>
+
+                <!-- Chế độ Xem (Giảng viên / Sinh viên) -->
+                <span class="badge bg-light text-secondary border px-2 py-1 small d-flex align-items-center gap-1" th:unless="${isAdmin}">
+                    <i class="bi bi-eye text-primary"></i> Chế độ xem lịch
+                </span>
+
+                <!-- Nút Tạo Lịch Mới (Chỉ Admin) -->
+                <button th:if="${isAdmin}" type="button" class="btn-enterprise-primary py-1 px-2" style="font-size: 0.775rem;" id="btnOpenCreateLichModal">
+                    <i class="bi bi-calendar-plus-fill me-1"></i> Tạo lịch mới
+                </button>
+            </div>
+        </div>
+
+        <!-- Flash Messages (Alerts) -->
+        <div th:if="${successMessage}" class="alert alert-success d-flex align-items-center gap-2 py-1 px-3 small rounded-2 mb-2 border-success-subtle" role="alert">
+            <i class="bi bi-check-circle-fill flex-shrink-0 text-success"></i>
+            <span th:text="${successMessage}">Thao tác thành công!</span>
+        </div>
+
+        <div th:if="${errorMessage}" class="alert alert-danger d-flex align-items-center gap-2 py-1 px-3 small rounded-2 mb-2 border-danger-subtle" role="alert">
+            <i class="bi bi-exclamation-circle-fill flex-shrink-0 text-danger"></i>
+            <span th:text="${errorMessage}">Đã xảy ra lỗi!</span>
+        </div>
+
+        <!-- Hàng Đợi: Sinh Viên Đủ Điều Kiện Chờ Xếp Lịch (Compact Slim Bar - Admin Only) -->
+        <div th:if="${isAdmin and not #lists.isEmpty(hoSoDuDieuKien)}" class="alert alert-warning py-1 px-3 d-flex align-items-center justify-content-between mb-2 small rounded-2 border">
+            <div class="d-flex align-items-center gap-2">
+                <i class="bi bi-hourglass-split text-warning-emphasis fs-6"></i>
+                <span><strong>Hàng đợi xếp lịch:</strong> Có <span class="badge bg-warning text-dark border font-monospace" th:text="${#lists.size(hoSoDuDieuKien)}">0</span> sinh viên đủ điều kiện chờ phân bổ hội đồng</span>
+            </div>
+            <button type="button" class="btn btn-sm btn-outline-dark py-0 px-2" style="font-size: 0.72rem;" data-bs-toggle="collapse" data-bs-target="#collapsePendingQueue">
+                <i class="bi bi-list-task me-1"></i> Xem danh sách & xếp ngay
+            </button>
+        </div>
+
+        <div th:if="${isAdmin and not #lists.isEmpty(hoSoDuDieuKien)}" class="collapse mb-2" id="collapsePendingQueue">
+            <div class="enterprise-card p-2 bg-light">
+                <div class="row g-2">
+                    <div class="col-md-6 col-lg-4" th:each="hs : ${hoSoDuDieuKien}">
+                        <div class="border rounded-2 p-2 bg-white shadow-sm d-flex flex-column justify-content-between h-100">
+                            <div class="mb-1">
+                                <div class="d-flex justify-content-between align-items-start">
+                                    <strong class="text-dark small" th:text="${hs.tenSinhVien}">Lê Quang C</strong>
+                                    <span class="badge bg-light text-primary font-monospace border" style="font-size: 0.68rem;" th:text="${hs.maSinhVien}">20210001</span>
+                                </div>
+                                <div class="text-muted small text-truncate mt-1" th:text="${hs.tenDeTai}" th:title="${hs.tenDeTai}">Tên đề tài</div>
+                                <div class="small text-secondary mt-1" style="font-size: 0.72rem;">
+                                    <i class="bi bi-person text-muted me-1"></i> GVHD: <span th:text="${hs.tenNguoiDuyet != null ? hs.tenNguoiDuyet : 'Chưa phân công'}">TS. Nguyễn Văn A</span>
+                                </div>
+                            </div>
+                            <div class="text-end border-top pt-1 mt-1">
+                                <button type="button" class="btn btn-sm btn-primary py-0 px-2 fw-semibold btn-schedule-student"
+                                        th:data-hosoid="${hs.hoSoId}"
+                                        th:data-tensv="${hs.tenSinhVien}"
+                                        th:data-masv="${hs.maSinhVien}"
+                                        th:data-tendetai="${hs.tenDeTai}"
+                                        style="font-size: 0.72rem;">
+                                    <i class="bi bi-calendar-event me-1"></i> Xếp lịch ngay
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- =======================================================
+             CHẾ ĐỘ 1: 📅 LỊCH TUẦN TRỰC QUAN (TIMETABLE GRID)
+             ======================================================= -->
+        <div id="viewCalendarContainer">
+            <div class="cal-main-wrapper">
+                <!-- Calendar Toolbar: Điều hướng Tuần & Bộ lọc -->
+                <div class="cal-toolbar">
+                    <!-- Điều hướng Tuần -->
+                    <div class="cal-nav-group">
+                        <button type="button" class="btn btn-sm btn-outline-secondary py-1 px-2" id="btnPrevWeek" title="Tuần trước">
+                            <i class="bi bi-chevron-left"></i>
+                        </button>
+                        <button type="button" class="btn btn-sm btn-outline-primary py-1 px-3 fw-semibold" id="btnCurrentWeek">
+                            Hôm nay
+                        </button>
+                        <button type="button" class="btn btn-sm btn-outline-secondary py-1 px-2" id="btnNextWeek" title="Tuần sau">
+                            <i class="bi bi-chevron-right"></i>
+                        </button>
+                        <span class="cal-week-display ms-2" id="calWeekDisplay">Đang tải tuần...</span>
+                    </div>
+
+                    <!-- Jump-to-date & Lọc Hội Đồng -->
+                    <div class="d-flex align-items-center gap-2">
+                        <!-- Chọn ngày nhảy nhanh -->
+                        <div class="d-flex align-items-center gap-1">
+                            <label class="small text-muted mb-0 d-none d-md-inline">Nhảy đến:</label>
+                            <input type="date" id="inputJumpDate" class="form-control form-control-sm" style="width: 140px; height: 32px; font-size: 0.8rem;">
+                        </div>
+
+                        <!-- Lọc theo Hội đồng -->
+                        <select id="selectFilterHoiDong" class="form-select form-select-sm" style="width: 210px; height: 32px; font-size: 0.8rem;">
+                            <option value="">-- Tất cả hội đồng --</option>
+                            <option th:each="hd : ${hoiDongList}" th:value="${hd.hoiDongId}" th:text="${hd.tenHoiDong}">Hội đồng CNTT 01</option>
+                        </select>
+                    </div>
+                </div>
+
+                <!-- Lưới Lịch Tuần (Calendar Table Grid) -->
+                <div class="cal-grid-scroll">
+                    <table class="cal-table">
+                        <thead>
+                            <tr id="calHeaderRow">
+                                <th class="cal-time-header">Khung Giờ</th>
+                                <!-- Injected 7 days: T2 -> CN via JS -->
+                            </tr>
+                        </thead>
+                        <tbody id="calBody">
+                            <!-- Injected time slots via JS -->
+                        </tbody>
+                    </table>
+                </div>
+
+                <!-- Chú thích màu sắc (Legend - Compact) -->
+                <div class="p-1 px-3 bg-light border-top d-flex align-items-center gap-3 small text-muted" style="font-size: 0.72rem; min-height: 28px;">
+                    <span class="fw-semibold">Chú thích:</span>
+                    <span class="d-flex align-items-center gap-1">
+                        <span style="width: 10px; height: 10px; border-radius: 2px; background: #eff6ff; border-left: 3px solid #2563eb; display: inline-block;"></span>
+                        Đã lên lịch
+                    </span>
+                    <span class="d-flex align-items-center gap-1">
+                        <span style="width: 10px; height: 10px; border-radius: 2px; background: #ecfdf5; border-left: 3px solid #10b981; display: inline-block;"></span>
+                        Đã bảo vệ (Có điểm)
+                    </span>
+                    <span class="ms-auto text-secondary fst-italic" style="font-size: 0.7rem;" th:if="${isAdmin}">
+                        <i class="bi bi-cursor text-primary me-1"></i> Bấm vào ô trống bất kỳ để lên lịch bảo vệ nhanh cho khung giờ đó
+                    </span>
+                    <span class="ms-auto text-secondary fst-italic" style="font-size: 0.7rem;" th:unless="${isAdmin}">
+                        <i class="bi bi-info-circle text-primary me-1"></i> Bấm vào ca bảo vệ bất kỳ để xem chi tiết hội đồng và đề tài
+                    </span>
+                </div>
+            </div>
+        </div>
+
+        <!-- =======================================================
+             CHẾ ĐỘ 2: 📋 BẢNG DANH SÁCH CHI TIẾT (LIST TABLE VIEW)
+             ======================================================= -->
+        <div id="viewTableContainer" class="d-none">
+            <div class="enterprise-card">
+                <div class="enterprise-card-header">
+                    <h2 class="enterprise-card-title">
+                        <i class="bi bi-calendar-event text-primary"></i>
+                        <span>Danh Sách Toàn Bộ Ca Bảo Vệ Đồ Án</span>
+                    </h2>
+                    <span class="badge bg-light text-secondary border fw-medium" style="font-size: 0.75rem;" th:text="${#lists.size(lichList)} + ' ca bảo vệ'">0 ca</span>
+                </div>
+
+                <div class="data-table-wrapper">
+                    <table class="enterprise-table">
+                        <thead>
+                            <tr>
+                                <th style="width: 50px; text-align: center;">STT</th>
+                                <th style="min-width: 180px;">Sinh Viên</th>
+                                <th style="min-width: 240px;">Đề Tài Đồ Án</th>
+                                <th style="min-width: 180px;">Hội Đồng & Địa Điểm</th>
+                                <th style="width: 160px; text-align: center;">Thời Gian</th>
+                                <th style="width: 130px; text-align: center;">Trạng Thái</th>
+                                <th style="width: 100px; text-align: center;">Điểm HĐ</th>
+                                <th style="width: 110px; text-align: right;">Thao Tác</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr th:each="lbv, iter : ${lichList}">
+                                <td style="text-align: center;" class="text-muted" th:text="${iter.count}">1</td>
+                                <td>
+                                    <div class="fw-semibold text-dark" th:text="${lbv.tenSinhVien}">Lê Quang C</div>
+                                    <small class="text-muted font-monospace" style="font-size: 0.72rem;" th:text="'MSSV: ' + ${lbv.maSinhVien}">MSSV: 20210001</small>
+                                </td>
+                                <td>
+                                    <div class="fw-medium text-dark mb-1" th:text="${lbv.tenDeTai}">Tên đề tài</div>
+                                    <span class="badge bg-light text-secondary border font-monospace" style="font-size: 0.7rem;" th:text="${lbv.maDeTai}">DT001</span>
+                                </td>
+                                <td>
+                                    <div class="fw-semibold text-primary" th:text="${lbv.tenHoiDong}">Hội đồng CNTT 01</div>
+                                    <small class="text-muted d-block">
+                                        <i class="bi bi-geo-alt me-1"></i> <span th:text="${lbv.diaDiem}">Phòng 402</span>
+                                    </small>
+                                </td>
+                                <td style="text-align: center;">
+                                    <strong class="d-block text-dark small" th:text="${#temporals.format(lbv.thoiGian, 'HH:mm')}">08:30</strong>
+                                    <span class="text-muted small" th:text="${#temporals.format(lbv.thoiGian, 'dd/MM/yyyy')}">26/09/2026</span>
+                                </td>
+                                <td style="text-align: center;">
+                                    <span th:if="${lbv.trangThai == 'DA_HOAN_THANH'}" class="status-pill status-approved">
+                                        <i class="bi bi-check2-all me-1"></i> Đã bảo vệ
+                                    </span>
+                                    <span th:unless="${lbv.trangThai == 'DA_HOAN_THANH'}" class="status-pill status-scheduled">
+                                        <i class="bi bi-clock me-1"></i> Đã lên lịch
+                                    </span>
+                                </td>
+                                <td style="text-align: center;">
+                                    <strong th:if="${lbv.diemBaoVe != null}" class="fs-6 font-monospace text-dark" th:text="${lbv.diemBaoVe}">9.0</strong>
+                                    <span th:unless="${lbv.diemBaoVe != null}" class="small text-muted fst-italic">Chưa có</span>
+                                </td>
+                                <td style="text-align: right;">
+                                    <div class="d-inline-flex gap-1">
+                                        <button type="button" class="btn btn-sm btn-outline-info py-0 px-2 btn-view-defense-detail"
+                                                th:data-id="${lbv.lichBaoVeId}" style="font-size: 0.75rem;" title="Xem chi tiết">
+                                            <i class="bi bi-eye"></i>
+                                        </button>
+                                        <button th:if="${isAdmin and lbv.diemBaoVe == null}" type="button"
+                                                class="btn btn-sm btn-outline-danger py-0 px-2 btn-delete-defense"
+                                                th:data-id="${lbv.lichBaoVeId}"
+                                                th:data-sv="${lbv.tenSinhVien}" style="font-size: 0.75rem;" title="Hủy ca bảo vệ">
+                                            <i class="bi bi-trash"></i>
+                                        </button>
+                                    </div>
+                                </td>
+                            </tr>
+
+                            <tr th:if="${#lists.isEmpty(lichList)}">
+                                <td colspan="8" class="text-center py-5 text-muted">
+                                    <i class="bi bi-calendar-x fs-2 d-block mb-2 text-secondary"></i>
+                                    <span>Chưa có ca bảo vệ nào được xếp lịch</span>
+                                </td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+
+    </main>
+
+    <!-- =======================================================
+         OFFCANVAS DRAWER: CHI TIẾT CA BẢO VỆ ĐỒ ÁN
+         ======================================================= -->
+    <div class="offcanvas offcanvas-end offcanvas-student-detail" tabindex="-1" id="offcanvasDefenseDetail" aria-labelledby="offcanvasDefenseLabel">
+        <div class="offcanvas-header border-bottom py-3 px-4 bg-light">
+            <div>
+                <h5 class="offcanvas-title fs-6 fw-bold text-dark mb-0" id="drawerTitle">Chi Tiết Ca Bảo Vệ Đồ Án</h5>
+                <span class="small text-muted" id="drawerSubTitle">Hội đồng đánh giá khóa luận tốt nghiệp</span>
+            </div>
+            <button type="button" class="btn-close text-reset" data-bs-dismiss="offcanvas" aria-label="Close"></button>
+        </div>
+
+        <div class="offcanvas-body p-4">
+            <!-- Thẻ Tóm tắt Giờ & Phòng -->
+            <div class="p-3 bg-light rounded-2 border mb-4">
+                <div class="d-flex align-items-center justify-content-between mb-2">
+                    <span class="badge bg-primary fs-7" id="drawerStatusBadge">Đã lên lịch</span>
+                    <strong class="fs-5 text-primary font-monospace" id="drawerTime">08:30</strong>
+                </div>
+                <div class="small text-dark mb-1">
+                    <i class="bi bi-calendar3 text-secondary me-1"></i> <strong id="drawerDate">28/09/2026</strong>
+                </div>
+                <div class="small text-dark">
+                    <i class="bi bi-geo-alt-fill text-danger me-1"></i> <span id="drawerLocation">Phòng 402 - Giảng đường A1</span>
+                </div>
+            </div>
+
+            <!-- Thông tin sinh viên & đề tài -->
+            <div class="card border rounded-2 mb-3">
+                <div class="card-header py-2 px-3 bg-white border-bottom fw-semibold small text-secondary">
+                    <i class="bi bi-mortarboard text-primary me-1"></i> Thông Tin Sinh Viên & Đề Tài
+                </div>
+                <div class="card-body p-3 small">
+                    <dl class="row mb-0">
+                        <dt class="col-sm-5 text-secondary">Sinh viên báo cáo:</dt>
+                        <dd class="col-sm-7 fw-bold text-dark" id="drawerStudentName">Lê Quang C</dd>
+
+                        <dt class="col-sm-5 text-secondary">MSSV / Lớp:</dt>
+                        <dd class="col-sm-7 font-monospace" id="drawerStudentCode">20210001 (CNTT-K15)</dd>
+
+                        <dt class="col-sm-5 text-secondary border-top pt-2">Tên đề tài:</dt>
+                        <dd class="col-sm-7 border-top pt-2 fw-medium text-dark" id="drawerTopicName">Xây dựng hệ thống...</dd>
+
+                        <dt class="col-sm-5 text-secondary">Mã đề tài:</dt>
+                        <dd class="col-sm-7 font-monospace text-primary" id="drawerTopicCode">DT001</dd>
+
+                        <dt class="col-sm-5 text-secondary">GV Hướng dẫn:</dt>
+                        <dd class="col-sm-7 fw-medium" id="drawerAdvisor">TS. Nguyễn Văn A</dd>
+
+                        <dt class="col-sm-5 text-secondary" id="drawerScoreRow">Điểm bảo vệ:</dt>
+                        <dd class="col-sm-7" id="drawerScoreVal">
+                            <span class="badge bg-success-subtle text-success border font-monospace fs-6">9.0</span>
+                        </dd>
+                    </dl>
+                </div>
+            </div>
+
+            <!-- Thông tin Hội đồng -->
+            <div class="card border rounded-2 mb-3">
+                <div class="card-header py-2 px-3 bg-white border-bottom fw-semibold small text-secondary">
+                    <i class="bi bi-people text-primary me-1"></i> Hội Đồng Đánh Giá
+                </div>
+                <div class="card-body p-3 small">
+                    <div class="fw-semibold text-primary mb-1" id="drawerCouncilName">Hội đồng CNTT 01</div>
+                    <div class="text-muted small" id="drawerCouncilDesc">Hội đồng chuyên môn chấm khóa luận tốt nghiệp đợt 1</div>
+                </div>
+            </div>
+
+            <!-- Ghi chú -->
+            <div class="card border rounded-2" id="drawerNoteBox">
+                <div class="card-header py-2 px-3 bg-white border-bottom fw-semibold small text-secondary">
+                    <i class="bi bi-chat-left-text text-primary me-1"></i> Ghi Chú Ca Bảo Vệ
+                </div>
+                <div class="card-body p-3 small text-muted" id="drawerNoteText">
+                    Không có ghi chú
+                </div>
+            </div>
+        </div>
+
+        <div class="offcanvas-footer border-top p-3 bg-light d-flex justify-content-between align-items-center">
+            <button th:if="${isAdmin}" type="button" class="btn btn-sm btn-outline-danger" id="btnDrawerCancelDefense">
+                <i class="bi bi-trash me-1"></i> Hủy ca này
+            </button>
+            <div class="d-flex gap-2 ms-auto">
+                <button type="button" class="btn btn-sm btn-secondary" data-bs-dismiss="offcanvas">Đóng</button>
+                <button th:if="${isAdmin}" type="button" class="btn btn-sm btn-primary" id="btnDrawerEditDefense">
+                    <i class="bi bi-pencil-square me-1"></i> Sửa thời gian / phòng
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- =======================================================
+         MODALS: QUẢN LÝ DÀNH CHO ADMIN
+         ======================================================= -->
+    <th:block th:if="${isAdmin}">
+        <!-- MODAL: TẠO / XẾP LỊCH BẢO VỆ MỚI -->
+        <div class="modal fade" id="modalCreateLich" tabindex="-1" aria-hidden="true">
+            <div class="modal-dialog modal-dialog-centered">
+                <div class="modal-content border shadow-sm" style="border-radius: var(--radius-sm);">
+                    <form th:action="@{/admin/lich-bao-ve/create}" method="post" id="formCreateLich">
+                        <div class="modal-header py-2 px-3 border-bottom bg-light">
+                            <h5 class="modal-title fs-6 fw-bold text-dark d-flex align-items-center gap-2">
+                                <i class="bi bi-calendar-plus-fill text-primary"></i>
+                                <span>Tạo Lịch Bảo Vệ Đồ Án Mới</span>
+                            </h5>
+                            <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+                        </div>
+                        <div class="modal-body p-3">
+                            <!-- Chọn Sinh viên / Hồ sơ -->
+                            <div class="mb-3">
+                                <label class="form-label small fw-semibold text-secondary mb-1">
+                                    Chọn Sinh Viên / Hồ Sơ Đồ Án <span class="text-danger">*</span>
+                                </label>
+                                <select name="hoSoId" id="inputCreateHoSoId" class="form-select form-select-sm" required th:if="${not #lists.isEmpty(hoSoDuDieuKien)}">
+                                    <option value="">-- Chọn sinh viên cần xếp lịch --</option>
+                                    <option th:each="hs : ${hoSoDuDieuKien}"
+                                            th:value="${hs.hoSoId}"
+                                            th:text="${hs.tenSinhVien} + ' (' + ${hs.maSinhVien} + ') - ĐT: ' + ${hs.tenDeTai}">
+                                        Nguyễn Văn A - Đề tài
+                                    </option>
+                                </select>
+                                <div th:if="${#lists.isEmpty(hoSoDuDieuKien)}" class="alert alert-warning py-2 px-3 small mb-0">
+                                    <i class="bi bi-info-circle me-1"></i> Hiện không có sinh viên nào chờ xếp lịch.
+                                </div>
+                            </div>
+
+                            <!-- Chọn Hội đồng -->
+                            <div class="mb-3">
+                                <label class="form-label small fw-semibold text-secondary mb-1">
+                                    Chọn Hội Đồng Chấm Bảo Vệ <span class="text-danger">*</span>
+                                </label>
+                                <select name="hoiDongId" id="inputCreateHoiDongId" class="form-select form-select-sm" required th:if="${not #lists.isEmpty(hoiDongList)}">
+                                    <option value="">-- Chọn hội đồng --</option>
+                                    <option th:each="hd : ${hoiDongList}"
+                                            th:value="${hd.hoiDongId}"
+                                            th:data-diadiem="${hd.diaDiem}"
+                                            th:text="${hd.tenHoiDong} + ' (' + ${hd.maHoiDong} + ' - ' + ${hd.diaDiem != null ? hd.diaDiem : 'Phòng mặc định'} + ')'">
+                                        Hội đồng CNTT 01
+                                    </option>
+                                </select>
+                                <div th:if="${#lists.isEmpty(hoiDongList)}" class="alert alert-warning py-2 px-3 small mb-0">
+                                    <i class="bi bi-info-circle me-1"></i> Chưa có hội đồng nào. Vui lòng vào trang <strong>Hội đồng</strong> để thành lập trước.
+                                </div>
+                            </div>
+
+                            <!-- Thời gian bảo vệ -->
+                            <div class="mb-3">
+                                <label class="form-label small fw-semibold text-secondary mb-1">
+                                    Thời Gian Bắt Đầu Bảo Vệ <span class="text-danger">*</span>
+                                </label>
+                                <input type="datetime-local" name="thoiGian" id="inputCreateThoiGian" class="form-control form-control-sm" required>
+                            </div>
+
+                            <!-- Phòng bảo vệ -->
+                            <div class="mb-3">
+                                <label class="form-label small fw-semibold text-secondary mb-1">
+                                    Địa Điểm / Phòng Bảo Vệ
+                                </label>
+                                <input type="text" name="diaDiem" id="inputCreateDiaDiem" class="form-control form-control-sm" placeholder="Mặc định lấy theo phòng của hội đồng">
+                            </div>
+
+                            <!-- Ghi chú -->
+                            <div class="mb-2">
+                                <label class="form-label small fw-semibold text-secondary mb-1">Ghi Chú</label>
+                                <textarea name="ghiChu" id="inputCreateGhiChu" rows="2" class="form-control form-control-sm" placeholder="Ghi chú về thứ tự báo cáo, chuẩn bị máy chiếu..."></textarea>
+                            </div>
+                        </div>
+                        <div class="modal-footer py-2 px-3 bg-light border-top">
+                            <button type="button" class="btn-enterprise-secondary" data-bs-dismiss="modal">Hủy bỏ</button>
+                            <button type="submit" class="btn-enterprise-primary" th:disabled="${#lists.isEmpty(hoSoDuDieuKien) or #lists.isEmpty(hoiDongList)}">
+                                <i class="bi bi-calendar-check me-1"></i> Xác nhận tạo lịch
+                            </button>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+
+        <!-- MODAL: CHỈNH SỬA THỜI GIAN & PHÒNG BẢO VỆ -->
+        <div class="modal fade" id="modalEditLich" tabindex="-1" aria-hidden="true">
+            <div class="modal-dialog modal-dialog-centered">
+                <div class="modal-content border shadow-sm" style="border-radius: var(--radius-sm);">
+                    <form id="formEditLich" method="post" action="">
+                        <div class="modal-header py-2 px-3 border-bottom bg-light">
+                            <h5 class="modal-title fs-6 fw-bold text-dark d-flex align-items-center gap-2">
+                                <i class="bi bi-pencil-square text-primary"></i>
+                                <span>Cập Nhật Lịch Bảo Vệ</span>
+                            </h5>
+                            <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+                        </div>
+                        <div class="modal-body p-3">
+                            <div class="mb-3 p-2 bg-light rounded border small">
+                                <div>Sinh viên: <strong class="text-dark" id="editSvName">Lê Quang C</strong></div>
+                                <div>Đề tài: <span class="text-secondary" id="editTopicName">Tên đề tài</span></div>
+                            </div>
+
+                            <div class="mb-3">
+                                <label class="form-label small fw-semibold text-secondary mb-1">
+                                    Thời Gian Bắt Đầu Mới <span class="text-danger">*</span>
+                                </label>
+                                <input type="datetime-local" name="thoiGian" id="editThoiGian" class="form-control form-control-sm" required>
+                            </div>
+
+                            <div class="mb-3">
+                                <label class="form-label small fw-semibold text-secondary mb-1">
+                                    Địa Điểm / Phòng Bảo Vệ
+                                </label>
+                                <input type="text" name="diaDiem" id="editDiaDiem" class="form-control form-control-sm" required>
+                            </div>
+
+                            <div class="mb-2">
+                                <label class="form-label small fw-semibold text-secondary mb-1">Ghi Chú</label>
+                                <textarea name="ghiChu" id="editGhiChu" rows="2" class="form-control form-control-sm"></textarea>
+                            </div>
+                        </div>
+                        <div class="modal-footer py-2 px-3 bg-light border-top">
+                            <button type="button" class="btn-enterprise-secondary" data-bs-dismiss="modal">Hủy bỏ</button>
+                            <button type="submit" class="btn-enterprise-primary">Lưu thay đổi</button>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </th:block>
+
+    <!-- Bootstrap 5 JS Bundle -->
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+
+    <!-- Calendar Data Serialization & Client Script -->
+    <script th:inline="javascript">
+        /*<![CDATA[*/
+        const allScheduleEvents = /*[[${lichList}]]*/ [];
+        const canEditSchedule = /*[[${isAdmin}]]*/ false;
+        /*]]>*/
+
+        (function() {
+            // Danh sách các khung giờ tiêu chuẩn (Slots)
+            const TIME_SLOTS = [
+                { id: 'slot_1', label: '07:30 - 09:00', startHour: 7.5, endHour: 9.0, defaultTime: '07:30' },
+                { id: 'slot_2', label: '09:00 - 10:30', startHour: 9.0, endHour: 10.5, defaultTime: '09:00' },
+                { id: 'slot_3', label: '10:30 - 12:00', startHour: 10.5, endHour: 12.0, defaultTime: '10:30' },
+                { id: 'slot_4', label: '13:00 - 14:30', startHour: 13.0, endHour: 14.5, defaultTime: '13:00' },
+                { id: 'slot_5', label: '14:30 - 16:00', startHour: 14.5, endHour: 16.0, defaultTime: '14:30' },
+                { id: 'slot_6', label: '16:00 - 17:30', startHour: 16.0, endHour: 17.5, defaultTime: '16:00' }
+            ];
+
+            const DAY_NAMES = ['Thứ Hai', 'Thứ Ba', 'Thứ Tư', 'Thứ Năm', 'Thứ Sáu', 'Thứ Bảy', 'Chủ Nhật'];
+
+            // Trạng thái ngày được chọn (mặc định lấy tuần của sự kiện đầu tiên hoặc hôm nay)
+            let currentMondayDate = getMonday(new Date());
+            if (allScheduleEvents && allScheduleEvents.length > 0) {
+                try {
+                    const firstEvDate = new Date(allScheduleEvents[0].thoiGian);
+                    if (!isNaN(firstEvDate.getTime())) {
+                        currentMondayDate = getMonday(firstEvDate);
+                    }
+                } catch (e) {}
+            }
+
+            function getMonday(d) {
+                d = new Date(d);
+                const day = d.getDay();
+                const diff = d.getDate() - day + (day === 0 ? -6 : 1);
+                const mon = new Date(d.setDate(diff));
+                mon.setHours(0, 0, 0, 0);
+                return mon;
+            }
+
+            function formatDateDm(date) {
+                const day = String(date.getDate()).padStart(2, '0');
+                const month = String(date.getMonth() + 1).padStart(2, '0');
+                return `${day}/${month}`;
+            }
+
+            function formatDateFull(date) {
+                const day = String(date.getDate()).padStart(2, '0');
+                const month = String(date.getMonth() + 1).padStart(2, '0');
+                const year = date.getFullYear();
+                return `${day}/${month}/${year}`;
+            }
+
+            function isSameDay(d1, d2) {
+                return d1.getFullYear() === d2.getFullYear() &&
+                       d1.getMonth() === d2.getMonth() &&
+                       d1.getDate() === d2.getDate();
+            }
+
+            // ============================================
+            // RENDER LƯỚI LỊCH TUẦN
+            // ============================================
+            function renderCalendar() {
+                const headerRow = document.getElementById('calHeaderRow');
+                const body = document.getElementById('calBody');
+                const display = document.getElementById('calWeekDisplay');
+                const filterHoiDongId = document.getElementById('selectFilterHoiDong').value;
+
+                // Tính toán 7 ngày trong tuần
+                const weekDays = [];
+                for (let i = 0; i < 7; i++) {
+                    const d = new Date(currentMondayDate);
+                    d.setDate(currentMondayDate.getDate() + i);
+                    weekDays.push(d);
+                }
+
+                const sundayDate = weekDays[6];
+                display.textContent = `Tuần: ${formatDateDm(currentMondayDate)} - ${formatDateDm(sundayDate)} (${currentMondayDate.getFullYear()})`;
+
+                // Render Headers
+                headerRow.innerHTML = '<th class="cal-time-header">Khung Giờ</th>';
+                const today = new Date();
+                today.setHours(0, 0, 0, 0);
+
+                weekDays.forEach((d, idx) => {
+                    const isToday = isSameDay(d, today);
+                    const th = document.createElement('th');
+                    th.className = 'cal-day-header' + (isToday ? ' is-today' : '');
+                    th.innerHTML = `
+                        <div>${DAY_NAMES[idx]}</div>
+                        <div class="small fw-normal text-muted" style="font-size: 0.68rem;">${formatDateDm(d)}</div>
+                    `;
+                    headerRow.appendChild(th);
+                });
+
+                // Lọc sự kiện theo Hội đồng nếu có chọn
+                const filteredEvents = allScheduleEvents.filter(ev => {
+                    if (!filterHoiDongId) return true;
+                    return String(ev.hoiDongId) === String(filterHoiDongId);
+                });
+
+                // Render Body Rows (Time slots)
+                body.innerHTML = '';
+                TIME_SLOTS.forEach(slot => {
+                    const tr = document.createElement('tr');
+
+                    // Cột Nhãn Thời Gian
+                    const tdTime = document.createElement('td');
+                    tdTime.className = 'cal-time-slot-label';
+                    tdTime.innerHTML = `
+                        <strong>${slot.label.split(' - ')[0]}</strong>
+                        <span class="slot-range">${slot.label.split(' - ')[1]}</span>
+                    `;
+                    tr.appendChild(tdTime);
+
+                    // 7 Cột Ngày
+                    weekDays.forEach(dayDate => {
+                        const tdSlot = document.createElement('td');
+                        const isToday = isSameDay(dayDate, today);
+                        tdSlot.className = 'cal-day-slot' + (isToday ? ' is-today-col' : '');
+                        if (!canEditSchedule) {
+                            tdSlot.classList.add('read-only');
+                        }
+                        
+                        // Data attributes để click tạo lịch
+                        const yyyy = dayDate.getFullYear();
+                        const mm = String(dayDate.getMonth() + 1).padStart(2, '0');
+                        const dd = String(dayDate.getDate()).padStart(2, '0');
+                        const slotDateTime = `${yyyy}-${mm}-${dd}T${slot.defaultTime}`;
+                        tdSlot.setAttribute('data-datetime', slotDateTime);
+
+                        if (canEditSchedule) {
+                            tdSlot.innerHTML = '<i class="bi bi-plus-circle cal-add-btn-ghost"></i>';
+                        }
+
+                        // Tìm các sự kiện rơi vào ngày và slot này
+                        const slotEvents = filteredEvents.filter(ev => {
+                            if (!ev.thoiGian) return false;
+                            const evDate = new Date(ev.thoiGian);
+                            if (!isSameDay(evDate, dayDate)) return false;
+
+                            const hourDec = evDate.getHours() + (evDate.getMinutes() / 60);
+                            return hourDec >= (slot.startHour - 0.25) && hourDec < (slot.endHour + 0.25);
+                        });
+
+                        // Render thẻ sự kiện gọn gàng
+                        slotEvents.forEach(ev => {
+                            const evCard = document.createElement('div');
+                            const isCompleted = ev.trangThai === 'DA_HOAN_THANH';
+                            evCard.className = 'cal-event-card' + (isCompleted ? ' event-completed' : '');
+                            evCard.setAttribute('data-eventid', ev.lichBaoVeId);
+
+                            const evTimeStr = ev.thoiGian ? ev.thoiGian.substring(11, 16) : '';
+                            const scoreBadge = ev.diemBaoVe != null
+                                ? `<span class="badge bg-success-subtle text-success border font-monospace" style="font-size: 0.62rem; padding: 1px 3px;">${ev.diemBaoVe}đ</span>`
+                                : `<span class="text-secondary font-monospace" style="font-size: 0.65rem;">${ev.maDeTai || ''}</span>`;
+
+                            evCard.innerHTML = `
+                                <div class="d-flex align-items-center justify-content-between mb-0" style="line-height: 1.2;">
+                                    <span class="fw-bold text-dark text-truncate" style="max-width: 72%; font-size: 0.72rem;" title="${ev.tenSinhVien}">${ev.tenSinhVien}</span>
+                                    <span class="badge bg-primary-subtle text-primary border" style="font-size: 0.62rem; padding: 1px 3px;">${evTimeStr}</span>
+                                </div>
+                                <div class="d-flex align-items-center justify-content-between text-muted text-truncate" style="font-size: 0.67rem; line-height: 1.2; margin-top: 1px;">
+                                    <span class="text-truncate" style="max-width: 65%;" title="${ev.diaDiem || 'Phòng HĐ'}"><i class="bi bi-geo-alt"></i> ${ev.diaDiem || 'Phòng HĐ'}</span>
+                                    ${scoreBadge}
+                                </div>
+                            `;
+
+                            // Click vào thẻ -> Xem chi tiết
+                            evCard.addEventListener('click', function(e) {
+                                e.stopPropagation();
+                                openDefenseDrawer(ev);
+                            });
+
+                            tdSlot.appendChild(evCard);
+                        });
+
+                        // Click vào ô trống -> Mở modal tạo lịch nhanh (chỉ khi có quyền Admin)
+                        if (canEditSchedule) {
+                            tdSlot.addEventListener('click', function(e) {
+                                if (e.target.closest('.cal-event-card')) return;
+                                openCreateModalWithDateTime(slotDateTime);
+                            });
+                        }
+
+                        tr.appendChild(tdSlot);
+                    });
+
+                    body.appendChild(tr);
+                });
+            }
+
+            // ============================================
+            // OFFCANVAS DRAWER: CHI TIẾT CA BẢO VỆ
+            // ============================================
+            const drawerEl = document.getElementById('offcanvasDefenseDetail');
+            const drawer = drawerEl ? new bootstrap.Offcanvas(drawerEl) : null;
+            let currentSelectedEvent = null;
+
+            function openDefenseDrawer(ev) {
+                if (!drawer) return;
+                currentSelectedEvent = ev;
+                document.getElementById('drawerStudentName').textContent = ev.tenSinhVien || 'Sinh viên';
+                document.getElementById('drawerStudentCode').textContent = `${ev.maSinhVien || ''} (${ev.lopSinhVien || 'Chưa xếp lớp'})`;
+                document.getElementById('drawerTopicName').textContent = ev.tenDeTai || 'Chưa có tên đề tài';
+                document.getElementById('drawerTopicCode').textContent = ev.maDeTai || 'DT00';
+                document.getElementById('drawerAdvisor').textContent = ev.gvHuongDan || 'Chưa phân công';
+
+                const evDate = new Date(ev.thoiGian);
+                document.getElementById('drawerTime').textContent = ev.thoiGian ? ev.thoiGian.substring(11, 16) : '--:--';
+                document.getElementById('drawerDate').textContent = !isNaN(evDate.getTime()) ? formatDateFull(evDate) : '';
+                document.getElementById('drawerLocation').textContent = ev.diaDiem || 'Phòng họp hội đồng';
+
+                const isCompleted = ev.trangThai === 'DA_HOAN_THANH';
+                const statusBadge = document.getElementById('drawerStatusBadge');
+                statusBadge.textContent = isCompleted ? 'Đã hoàn thành bảo vệ' : 'Đã lên lịch';
+                statusBadge.className = isCompleted ? 'badge bg-success fs-7' : 'badge bg-primary fs-7';
+
+                const scoreRow = document.getElementById('drawerScoreRow');
+                const scoreVal = document.getElementById('drawerScoreVal');
+                if (ev.diemBaoVe != null) {
+                    scoreRow.classList.remove('d-none');
+                    scoreVal.classList.remove('d-none');
+                    scoreVal.innerHTML = `<span class="badge bg-success-subtle text-success border font-monospace fs-6">${ev.diemBaoVe} điểm</span>`;
+                } else {
+                    scoreRow.classList.add('d-none');
+                    scoreVal.classList.add('d-none');
+                }
+
+                document.getElementById('drawerCouncilName').textContent = ev.tenHoiDong || 'Hội đồng bảo vệ';
+                document.getElementById('drawerNoteText').textContent = ev.ghiChu || 'Không có ghi chú thêm.';
+
+                drawer.show();
+            }
+
+            // Mở Drawer từ nút trên bảng danh sách
+            document.querySelectorAll('.btn-view-defense-detail').forEach(btn => {
+                btn.addEventListener('click', function() {
+                    const id = parseInt(this.getAttribute('data-id'), 10);
+                    const ev = allScheduleEvents.find(e => e.lichBaoVeId === id);
+                    if (ev) openDefenseDrawer(ev);
+                });
+            });
+
+            // Nút Chỉnh Sửa từ Drawer (chỉ khi có Admin)
+            document.getElementById('btnDrawerEditDefense')?.addEventListener('click', function() {
+                if (drawer) drawer.hide();
+                if (!currentSelectedEvent) return;
+
+                const editModalEl = document.getElementById('modalEditLich');
+                if (!editModalEl) return;
+                const editModal = new bootstrap.Modal(editModalEl);
+                document.getElementById('formEditLich').action = '/admin/lich-bao-ve/update/' + currentSelectedEvent.lichBaoVeId;
+                document.getElementById('editSvName').textContent = currentSelectedEvent.tenSinhVien;
+                document.getElementById('editTopicName').textContent = currentSelectedEvent.tenDeTai;
+                document.getElementById('editThoiGian').value = currentSelectedEvent.thoiGian ? currentSelectedEvent.thoiGian.substring(0, 16) : '';
+                document.getElementById('editDiaDiem').value = currentSelectedEvent.diaDiem || '';
+                document.getElementById('editGhiChu').value = currentSelectedEvent.ghiChu || '';
+                editModal.show();
+            });
+
+            // Nút Hủy Lịch từ Drawer (chỉ khi có Admin)
+            document.getElementById('btnDrawerCancelDefense')?.addEventListener('click', async function() {
+                if (!currentSelectedEvent) return;
+                if (!confirm(`Bạn có chắc chắn muốn hủy ca bảo vệ của sinh viên "${currentSelectedEvent.tenSinhVien}"?`)) return;
+
+                try {
+                    const res = await fetch(`/admin/lich-bao-ve/api/delete/${currentSelectedEvent.lichBaoVeId}`, { method: 'POST' });
+                    const data = await res.json();
+                    if (data.success) {
+                        alert(data.message);
+                        location.reload();
+                    } else {
+                        alert(data.message);
+                    }
+                } catch (e) {
+                    alert('Lỗi: ' + e.message);
+                }
+            });
+
+            // Nút Hủy từ Bảng Danh Sách
+            document.querySelectorAll('.btn-delete-defense').forEach(btn => {
+                btn.addEventListener('click', async function() {
+                    const id = this.getAttribute('data-id');
+                    const sv = this.getAttribute('data-sv');
+                    if (!confirm(`Bạn có chắc chắn muốn hủy ca bảo vệ của "${sv}"?`)) return;
+                    try {
+                        const res = await fetch(`/admin/lich-bao-ve/api/delete/${id}`, { method: 'POST' });
+                        const data = await res.json();
+                        if (data.success) {
+                            alert(data.message);
+                            location.reload();
+                        } else alert(data.message);
+                    } catch (e) {
+                        alert('Lỗi: ' + e.message);
+                    }
+                });
+            });
+
+            // ============================================
+            // MODAL TẠO LỊCH MỚI (CHỈ ADMIN)
+            // ============================================
+            const createModalEl = document.getElementById('modalCreateLich');
+            const createModal = createModalEl ? new bootstrap.Modal(createModalEl) : null;
+
+            function openCreateModalWithDateTime(dtString) {
+                if (!createModal) return;
+                if (dtString) {
+                    const inputTime = document.getElementById('inputCreateThoiGian');
+                    if (inputTime) inputTime.value = dtString;
+                }
+                createModal.show();
+            }
+
+            document.getElementById('btnOpenCreateLichModal')?.addEventListener('click', function() {
+                openCreateModalWithDateTime('');
+            });
+
+            // Khi click "Xếp lịch ngay" từ hàng đợi sinh viên chờ
+            document.querySelectorAll('.btn-schedule-student').forEach(btn => {
+                btn.addEventListener('click', function() {
+                    const hoSoId = this.getAttribute('data-hosoid');
+                    const selectHoSo = document.getElementById('inputCreateHoSoId');
+                    if (selectHoSo) selectHoSo.value = hoSoId;
+                    if (createModal) createModal.show();
+                });
+            });
+
+            // Tự động điền phòng bảo vệ khi chọn Hội đồng
+            document.getElementById('inputCreateHoiDongId')?.addEventListener('change', function() {
+                const opt = this.options[this.selectedIndex];
+                const diaDiem = opt.getAttribute('data-diadiem');
+                if (diaDiem) {
+                    const inputDiaDiem = document.getElementById('inputCreateDiaDiem');
+                    if (inputDiaDiem) inputDiaDiem.value = diaDiem;
+                }
+            });
+
+            // ============================================
+            // ĐIỀU HƯỚNG TUẦN & VIEW TOGGLE
+            // ============================================
+            document.getElementById('btnPrevWeek')?.addEventListener('click', function() {
+                currentMondayDate.setDate(currentMondayDate.getDate() - 7);
+                renderCalendar();
+            });
+
+            document.getElementById('btnNextWeek')?.addEventListener('click', function() {
+                currentMondayDate.setDate(currentMondayDate.getDate() + 7);
+                renderCalendar();
+            });
+
+            document.getElementById('btnCurrentWeek')?.addEventListener('click', function() {
+                currentMondayDate = getMonday(new Date());
+                renderCalendar();
+            });
+
+            document.getElementById('inputJumpDate')?.addEventListener('change', function() {
+                if (this.value) {
+                    currentMondayDate = getMonday(new Date(this.value));
+                    renderCalendar();
+                }
+            });
+
+            document.getElementById('selectFilterHoiDong')?.addEventListener('change', renderCalendar);
+
+            // Chuyển đổi qua lại giữa Lịch Tuần và Bảng Danh Sách
+            const btnCal = document.getElementById('btnToggleCalendarView');
+            const btnTable = document.getElementById('btnToggleTableView');
+            const viewCal = document.getElementById('viewCalendarContainer');
+            const viewTable = document.getElementById('viewTableContainer');
+
+            btnCal?.addEventListener('click', function() {
+                btnCal.classList.add('active');
+                btnTable.classList.remove('active');
+                viewCal.classList.remove('d-none');
+                viewTable.classList.add('d-none');
+            });
+
+            btnTable?.addEventListener('click', function() {
+                btnTable.classList.add('active');
+                btnCal.classList.remove('active');
+                viewTable.classList.remove('d-none');
+                viewCal.classList.add('d-none');
+            });
+
+            // Khởi chạy render lần đầu
+            renderCalendar();
+        })();
+    </script>
+</body>
+</html>

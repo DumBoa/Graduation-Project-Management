@@ -1,0 +1,350 @@
+<!DOCTYPE html>
+<html lang="vi" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Cổng Giảng Viên | QL Đồ Án & Hội Đồng</title>
+    <!-- Bootstrap 5 CSS -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+    <!-- Bootstrap Icons -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" rel="stylesheet">
+    <!-- Custom Enterprise Utility Design System Style -->
+    <link rel="stylesheet" th:href="@{/css/style.css}">
+</head>
+<body>
+
+    <!-- Top Navigation Header (Header-driven Layout) -->
+    <div th:replace="~{layout/header :: header}"></div>
+
+    <!-- Main Workspace Container -->
+    <main class="app-container">
+
+        <!-- Screen Header Bar -->
+        <div class="screen-header-bar">
+            <div>
+                <h1 class="screen-title">Cổng Điều Hành Giảng Viên</h1>
+                <p class="screen-desc">
+                    Thầy/Cô <span class="fw-semibold text-primary" th:text="${giangVien != null ? giangVien.hoTen : 'Giảng viên'}">Nguyễn Văn A</span>
+                    &bull; <span th:text="${giangVien != null ? giangVien.hocVi : 'Cán bộ giảng dạy'}">Tiến sĩ</span>
+                    &bull; Học kỳ II (2025 - 2026)
+                </p>
+            </div>
+            <div class="header-actions">
+                <a th:href="@{/giang-vien/ho-so}" class="btn-enterprise-primary">
+                    <i class="bi bi-file-earmark-check"></i> Duyệt hồ sơ sinh viên
+                    <span th:if="${soHoSoChoDuyet > 0}" class="badge bg-danger ms-1" th:text="${soHoSoChoDuyet}">1</span>
+                </a>
+                <a th:href="@{/giang-vien/phan-bien}" class="btn-enterprise-secondary">
+                    <i class="bi bi-pencil-square"></i> Đánh giá phản biện
+                </a>
+            </div>
+        </div>
+
+        <!-- Vai trò & Phân công nhiệm vụ học kỳ (UC theo docs/duan.md) -->
+        <div class="enterprise-card mb-4 bg-light border">
+            <div class="enterprise-card-body p-3">
+                <div class="d-flex flex-wrap align-items-center justify-content-between gap-3">
+                    <div class="d-flex align-items-center gap-2">
+                        <div class="rounded-circle bg-primary-subtle text-primary p-2 d-flex align-items-center justify-content-center" style="width: 40px; height: 40px;">
+                            <i class="bi bi-shield-check fs-5"></i>
+                        </div>
+                        <div>
+                            <div class="fw-bold text-dark" style="font-size: 0.95rem;">Phân Định Vai Trò & Quyền Hạn Trong Kỳ:</div>
+                            <div class="small text-muted">Hệ thống phân định quyền hạn chính xác theo từng nhiệm vụ được phân công:</div>
+                        </div>
+                    </div>
+                    <div class="d-flex flex-wrap gap-2">
+                        <!-- Role GVHD -->
+                        <span class="badge py-2 px-3 d-inline-flex align-items-center gap-1"
+                              th:classappend="${soDeTaiHuongDan > 0 ? 'bg-primary text-white' : 'bg-light text-muted border'}">
+                            <i class="bi bi-person-video3"></i>
+                            <span>GV Hướng Dẫn:</span>
+                            <strong th:text="${soDeTaiHuongDan} + ' đề tài'">0 đề tài</strong>
+                        </span>
+
+                        <!-- Role GVPB -->
+                        <span class="badge py-2 px-3 d-inline-flex align-items-center gap-1"
+                              th:classappend="${soHoSoPhanBien > 0 ? 'bg-success text-white' : 'bg-light text-muted border'}">
+                            <i class="bi bi-card-checklist"></i>
+                            <span>GV Phản Biện:</span>
+                            <strong th:text="${soHoSoPhanBien} + ' đồ án'">0 đồ án</strong>
+                        </span>
+
+                        <!-- Role Hoi Dong -->
+                        <span class="badge py-2 px-3 d-inline-flex align-items-center gap-1"
+                              th:classappend="${soHoiDong > 0 ? 'bg-dark text-white' : 'bg-light text-muted border'}">
+                            <i class="bi bi-diagram-3"></i>
+                            <span>Hội Đồng Bảo Vệ:</span>
+                            <strong th:text="${soHoiDong} + ' hội đồng'">0 hội đồng</strong>
+                        </span>
+                    </div>
+                </div>
+
+                <!-- Chi tiết vai trò trong hội đồng nếu có -->
+                <div th:if="${not #lists.isEmpty(myCouncils)}" class="mt-2 pt-2 border-top d-flex flex-wrap gap-2 align-items-center small">
+                    <span class="text-secondary fw-semibold">Hội đồng tham gia:</span>
+                    <span th:each="c : ${myCouncils}" class="badge bg-white text-dark border">
+                        <span th:text="${c.tenHoiDong}">Hội đồng CNTT 01</span>:
+                        <span th:if="${c.vaiTroCuaToi == 'CHU_TICH'}" class="text-danger fw-bold ms-1">Chủ tịch</span>
+                        <span th:if="${c.vaiTroCuaToi == 'THU_KY'}" class="text-primary fw-bold ms-1">Thư ký</span>
+                        <span th:if="${c.vaiTroCuaToi != 'CHU_TICH' and c.vaiTroCuaToi != 'THU_KY'}" class="text-secondary fw-bold ms-1">Ủy viên</span>
+                    </span>
+                </div>
+            </div>
+        </div>
+
+        <!-- 2-Column Asymmetric Layout -->
+        <div class="enterprise-grid">
+
+            <!-- ================= CỘT CHÍNH (MAIN CONTENT - ~70%) ================= -->
+            <div class="main-column">
+
+                <!-- 1. Metric / KPI Cards -->
+                <div class="metric-row">
+                    <div class="metric-card accent-blue">
+                        <div class="metric-label">Đề Tài Hướng Dẫn</div>
+                        <div class="metric-value" th:text="${soDeTaiHuongDan}">0</div>
+                        <div class="metric-caption text-primary">
+                            <i class="bi bi-journal-check"></i> Đang phụ trách (GVHD)
+                        </div>
+                    </div>
+
+                    <div class="metric-card accent-amber">
+                        <div class="metric-label">Hồ Sơ Chờ Duyệt</div>
+                        <div class="metric-value" th:text="${soHoSoChoDuyet}">0</div>
+                        <div class="metric-caption text-warning">
+                            <i class="bi bi-hourglass-split"></i> SV của bạn nộp bài
+                        </div>
+                    </div>
+
+                    <div class="metric-card accent-emerald">
+                        <div class="metric-label">Đồ Án Phản Biện</div>
+                        <div class="metric-value" th:text="${soHoSoPhanBien}">0</div>
+                        <div class="metric-caption text-success">
+                            <i class="bi bi-pencil-square"></i> <span th:text="${soPhanBienChoCham > 0 ? soPhanBienChoCham + ' bài chưa chấm' : 'Đã chấm đủ'}">0 bài chưa chấm</span>
+                        </div>
+                    </div>
+
+                    <div class="metric-card accent-navy">
+                        <div class="metric-label">Hội Đồng Bảo Vệ</div>
+                        <div class="metric-value" th:text="${soHoiDong}">0</div>
+                        <div class="metric-caption text-info">
+                            <i class="bi bi-diagram-3-fill"></i> Được chỉ định tham gia
+                        </div>
+                    </div>
+                </div>
+
+                <!-- 2. Danh Sách Hồ Sơ Đồ Án Sinh Viên Mới Nộp (Chờ Phê Duyệt) -->
+                <div class="enterprise-card mb-4">
+                    <div class="enterprise-card-header d-flex justify-content-between align-items-center">
+                        <h2 class="enterprise-card-title mb-0">
+                            <i class="bi bi-cloud-arrow-up-fill text-warning"></i>
+                            <span>Hồ Sơ Sinh Viên Cần Duyệt (Đề Tài Bạn Hướng Dẫn)</span>
+                        </h2>
+                        <a th:href="@{/giang-vien/ho-so}" class="btn-enterprise-primary py-0" style="font-size: 0.75rem;">
+                            Vào trang duyệt hồ sơ &rarr;
+                        </a>
+                    </div>
+
+                    <div class="data-table-wrapper">
+                        <table class="enterprise-table">
+                            <thead>
+                                <tr>
+                                    <th style="width: 50px; text-align: center;">STT</th>
+                                    <th style="min-width: 170px;">Sinh Viên Nộp Bài</th>
+                                    <th style="min-width: 230px;">Tên Đề Tài</th>
+                                    <th style="min-width: 180px;">Tài Liệu / Link Drive</th>
+                                    <th style="width: 110px; text-align: center;">Trạng Thái</th>
+                                    <th style="width: 110px; text-align: right;">Thao Tác</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <tr th:each="hs, iter : ${hoSoChoDuyetList}">
+                                    <td style="text-align: center;" class="text-muted" th:text="${iter.count}">1</td>
+                                    <td>
+                                        <div class="fw-semibold text-dark" th:text="${hs.tenSinhVien}">Đào Huy Hoàng</div>
+                                        <small class="text-muted font-monospace" style="font-size: 0.72rem;" th:text="'MSSV: ' + ${hs.maSinhVien} + ' (' + ${hs.lopSinhVien} + ')'">MSSV: 20232446 (DCCNTT.14.7)</small>
+                                    </td>
+                                    <td>
+                                        <div class="fw-medium text-dark mb-1" th:text="${hs.tenDeTai}">Nghiên cứu ứng dụng Trí tuệ nhân tạo</div>
+                                        <span class="badge bg-light text-primary border font-monospace" style="font-size: 0.7rem;" th:text="${hs.maDeTai}">DT002</span>
+                                    </td>
+                                    <td>
+                                        <div th:if="${hs.filePath != null and hs.filePath != ''}">
+                                            <a th:href="${hs.filePath}" target="_blank"
+                                               class="btn btn-sm btn-outline-primary py-0 px-2 d-inline-flex align-items-center gap-1 text-decoration-none fw-semibold mb-1"
+                                               style="font-size: 0.75rem; border-radius: 6px;">
+                                                <i class="bi bi-box-arrow-up-right"></i>
+                                                <span>Mở link Drive</span>
+                                            </a>
+                                            <div class="small text-muted" style="font-size: 0.68rem;" th:text="'Nộp: ' + ${#temporals.format(hs.ngayNop, 'dd/MM/yyyy HH:mm')}">26/09/2026 21:00</div>
+                                        </div>
+                                        <div th:unless="${hs.filePath != null and hs.filePath != ''}" class="small text-muted fst-italic">
+                                            Chưa có link
+                                        </div>
+                                    </td>
+                                    <td style="text-align: center;">
+                                        <span class="status-pill status-pending">
+                                            <i class="bi bi-hourglass-split me-1"></i> Chờ duyệt
+                                        </span>
+                                    </td>
+                                    <td style="text-align: right;">
+                                        <a th:href="@{/giang-vien/ho-so}" class="btn btn-sm btn-success py-0 px-2" style="font-size: 0.75rem;">
+                                            <i class="bi bi-check-lg"></i> Duyệt
+                                        </a>
+                                    </td>
+                                </tr>
+
+                                <tr th:if="${#lists.isEmpty(hoSoChoDuyetList)}">
+                                    <td colspan="6" class="text-center py-4 text-muted">
+                                        <i class="bi bi-check2-circle fs-3 text-success d-block mb-1"></i>
+                                        <span class="small fw-medium">Hiện tại không có hồ sơ nào chờ duyệt</span>
+                                    </td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+
+                <!-- 3. Data Grid: Danh Sách Đề Tài Đang Hướng Dẫn -->
+                <div class="enterprise-card">
+                    <div class="enterprise-card-header">
+                        <h2 class="enterprise-card-title">
+                            <i class="bi bi-journal-text text-primary"></i>
+                            <span>Đề Tài Hướng Dẫn Kèm Trạng Thái</span>
+                        </h2>
+                        <a th:href="@{/giang-vien/de-tai}" class="btn-enterprise-secondary py-0" style="font-size: 0.75rem;">
+                            Quản lý chi tiết &rarr;
+                        </a>
+                    </div>
+
+                    <div class="data-table-wrapper">
+                        <table class="enterprise-table">
+                            <thead>
+                                <tr>
+                                    <th style="width: 80px;">Mã ĐT</th>
+                                    <th>Tên Đề Tài & Lĩnh Vực</th>
+                                    <th style="min-width: 170px;">Sinh Viên Thực Hiện</th>
+                                    <th style="width: 130px; text-align: center;">Trạng Thái</th>
+                                    <th style="width: 100px; text-align: right;">Hồ Sơ</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <tr th:each="dt : ${deTaiList}">
+                                    <td><strong class="text-primary font-monospace" th:text="${dt.maDeTai}">DT001</strong></td>
+                                    <td>
+                                        <div class="fw-semibold text-dark mb-1" th:text="${dt.tenDeTai}">Tên đề tài</div>
+                                        <span class="badge bg-light text-secondary border fw-normal" style="font-size: 0.7rem;" th:text="${dt.linhVuc != null ? dt.linhVuc : 'Công nghệ thông tin'}">Công nghệ thông tin</span>
+                                    </td>
+                                    <td>
+                                        <div th:if="${dt.tenSinhVien != null}">
+                                            <div class="fw-semibold text-dark" th:text="${dt.tenSinhVien}">Đào Huy Hoàng</div>
+                                            <small class="text-muted font-monospace" style="font-size: 0.72rem;" th:text="'MSSV: ' + ${dt.maSinhVien} + ' (' + ${dt.lopSinhVien} + ')'">MSSV: 20232446</small>
+                                        </div>
+                                        <div th:unless="${dt.tenSinhVien != null}" class="small text-muted fst-italic">
+                                            Chưa có SV đăng ký
+                                        </div>
+                                    </td>
+                                    <td style="text-align: center;">
+                                        <span th:if="${dt.trangThai == 'DA_DUYET'}" class="status-pill status-approved">Đã duyệt</span>
+                                        <span th:if="${dt.trangThai == 'DA_DANG_KY'}" class="status-pill status-scheduled">Đã đăng ký</span>
+                                        <span th:if="${dt.trangThai == 'DANG_THUC_HIEN'}" class="status-pill status-scheduled">Đang làm</span>
+                                        <span th:if="${dt.trangThai == 'CHO_DUYET'}" class="status-pill status-pending">Chờ duyệt</span>
+                                        <span th:if="${dt.trangThai == 'HOAN_THANH'}" class="status-pill status-approved">Hoàn thành</span>
+                                    </td>
+                                    <td style="text-align: right;">
+                                        <a th:href="@{/giang-vien/ho-so}" class="btn btn-sm btn-outline-primary py-0 px-2" style="font-size: 0.75rem;">
+                                            Xem hồ sơ
+                                        </a>
+                                    </td>
+                                </tr>
+
+                                <tr th:if="${#lists.isEmpty(deTaiList)}">
+                                    <td colspan="5" class="text-center py-4 text-muted">
+                                        <i class="bi bi-journal-x fs-3 d-block mb-1"></i>
+                                        <span class="small fw-medium">Chưa có đề tài nào được phân công hướng dẫn</span>
+                                    </td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+
+            </div>
+
+            <!-- ================= CỘT PHỤ (~30%) ================= -->
+            <div class="sidebar-column">
+
+                <!-- Profile Card -->
+                <div class="enterprise-card" th:if="${giangVien != null}">
+                    <div class="enterprise-card-header">
+                        <h3 class="enterprise-card-title">
+                            <i class="bi bi-person-lines-fill text-primary"></i>
+                            <span>Thông Tin Cán Bộ</span>
+                        </h3>
+                    </div>
+                    <div class="enterprise-card-body">
+                        <div class="mb-2">
+                            <small class="text-muted d-block" style="font-size: 0.7rem; text-transform: uppercase;">Mã cán bộ / Học vị</small>
+                            <span class="fw-semibold text-dark" th:text="${giangVien.maGiangVien} + ' &bull; ' + ${giangVien.hocVi}">GV001 &bull; Tiến sĩ</span>
+                        </div>
+                        <div class="mb-2">
+                            <small class="text-muted d-block" style="font-size: 0.7rem; text-transform: uppercase;">Email công vụ</small>
+                            <span class="fw-semibold text-dark font-monospace" style="font-size: 0.8rem;" th:text="${giangVien.email}">nguyenvana@university.edu.vn</span>
+                        </div>
+                        <div>
+                            <small class="text-muted d-block" style="font-size: 0.7rem; text-transform: uppercase;">Khoa quản lý</small>
+                            <span class="fw-semibold text-primary" th:text="${giangVien.khoaBoMon != null ? giangVien.khoaBoMon.tenKhoa : 'Khoa CNTT'}">Khoa CNTT</span>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Pending Actions for Lecturer -->
+                <div class="enterprise-card">
+                    <div class="enterprise-card-header">
+                        <h3 class="enterprise-card-title">
+                            <i class="bi bi-bell text-warning"></i>
+                            <span>Nhiệm Vụ Cần Xử Lý</span>
+                        </h3>
+                    </div>
+                    <div class="enterprise-card-body p-0">
+                        <ul class="widget-list">
+                            <li class="widget-item">
+                                <div class="widget-icon-box bg-warning-subtle text-warning">
+                                    <i class="bi bi-file-earmark-arrow-up"></i>
+                                </div>
+                                <div class="widget-content">
+                                    <div class="widget-title">Báo cáo đồ án nộp mới</div>
+                                    <div class="widget-meta">
+                                        <span th:text="${soHoSoChoDuyet > 0 ? soHoSoChoDuyet + ' SV nộp cần duyệt' : 'Không có bài chờ duyệt'}">1 SV nộp cần duyệt</span>
+                                    </div>
+                                </div>
+                                <a th:href="@{/giang-vien/ho-so}" class="btn btn-sm btn-outline-secondary py-0 px-2" style="font-size: 0.7rem;">Duyệt</a>
+                            </li>
+
+                            <li class="widget-item">
+                                <div class="widget-icon-box bg-primary-subtle text-primary">
+                                    <i class="bi bi-card-checklist"></i>
+                                </div>
+                                <div class="widget-content">
+                                    <div class="widget-title">Nhập điểm phản biện</div>
+                                    <div class="widget-meta">
+                                        <span th:text="${soHoSoPhanBien > 0 ? soHoSoPhanBien + ' hồ sơ phản biện' : 'Chưa có phân công'}">Hồ sơ phản biện</span>
+                                    </div>
+                                </div>
+                                <a th:href="@{/giang-vien/phan-bien}" class="btn btn-sm btn-outline-secondary py-0 px-2" style="font-size: 0.7rem;">Chấm</a>
+                            </li>
+                        </ul>
+                    </div>
+                </div>
+
+            </div>
+
+        </div>
+
+    </main>
+
+    <!-- Bootstrap 5 JS Bundle -->
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+</body>
+</html>

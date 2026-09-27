@@ -1,0 +1,185 @@
+<!DOCTYPE html>
+<html lang="vi" xmlns:th="http://www.thymeleaf.org" xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
+<body>
+    <aside th:fragment="sidebar" class="app-sidebar" id="appSidebar">
+        <!-- Sidebar Brand / Logo -->
+        <div class="sidebar-header">
+            <a href="/" class="sidebar-brand">
+                <div class="sidebar-logo">
+                    <i class="bi bi-mortarboard-fill"></i>
+                </div>
+                <div class="sidebar-brand-text">
+                    <span class="sidebar-brand-title">QL Đồ Án</span>
+                    <span class="sidebar-brand-subtitle">Academic Portal</span>
+                </div>
+            </a>
+        </div>
+
+        <!-- Sidebar Navigation Menu -->
+        <div class="sidebar-nav">
+            <!-- ================= ADMIN MENU ================= -->
+            <th:block sec:authorize="hasAnyAuthority('ROLE_ADMIN', 'ADMIN')">
+                <div class="nav-section-title">Hệ thống</div>
+                <ul class="sidebar-menu">
+                    <li class="menu-item">
+                        <a th:href="@{/admin/dashboard}" class="menu-link active">
+                            <i class="bi bi-grid-1x2"></i>
+                            <span>Bảng điều khiển</span>
+                        </a>
+                    </li>
+                    <li class="menu-item">
+                        <a th:href="@{/admin/tai-khoan}" class="menu-link">
+                            <i class="bi bi-person-gear"></i>
+                            <span>Quản lý tài khoản</span>
+                        </a>
+                    </li>
+                    <li class="menu-item">
+                        <a th:href="@{/admin/khoa}" class="menu-link">
+                            <i class="bi bi-diagram-2"></i>
+                            <span>Khoa / Bộ môn</span>
+                        </a>
+                    </li>
+                    <li class="menu-item">
+                        <a th:href="@{/admin/giang-vien}" class="menu-link">
+                            <i class="bi bi-person-badge"></i>
+                            <span>Giảng viên</span>
+                        </a>
+                    </li>
+                    <li class="menu-item">
+                        <a th:href="@{/admin/sinh-vien}" class="menu-link">
+                            <i class="bi bi-people"></i>
+                            <span>Sinh viên</span>
+                        </a>
+                    </li>
+                </ul>
+
+                <div class="nav-section-title">Nghiệp vụ Đồ án</div>
+                <ul class="sidebar-menu">
+                    <li class="menu-item">
+                        <a th:href="@{/admin/de-tai}" class="menu-link">
+                            <i class="bi bi-journal-text"></i>
+                            <span>Quản lý đề tài</span>
+                        </a>
+                    </li>
+                    <li class="menu-item">
+                        <a th:href="@{/admin/phan-bien}" class="menu-link">
+                            <i class="bi bi-person-check"></i>
+                            <span>Phân công phản biện</span>
+                        </a>
+                    </li>
+                    <li class="menu-item">
+                        <a th:href="@{/admin/hoi-dong}" class="menu-link">
+                            <i class="bi bi-diagram-3"></i>
+                            <span>Hội đồng bảo vệ</span>
+                        </a>
+                    </li>
+                    <li class="menu-item">
+                        <a th:href="@{/admin/lich-bao-ve}" class="menu-link">
+                            <i class="bi bi-calendar-event"></i>
+                            <span>Lịch bảo vệ</span>
+                        </a>
+                    </li>
+                    <li class="menu-item">
+                        <a th:href="@{/admin/ket-qua}" class="menu-link">
+                            <i class="bi bi-award"></i>
+                            <span>Kết quả bảo vệ</span>
+                        </a>
+                    </li>
+                    <li class="menu-item">
+                        <a th:href="@{/admin/thong-ke}" class="menu-link">
+                            <i class="bi bi-bar-chart"></i>
+                            <span>Báo cáo thống kê</span>
+                        </a>
+                    </li>
+                </ul>
+            </th:block>
+
+            <!-- ================= GIẢNG VIÊN MENU ================= -->
+            <th:block sec:authorize="hasAnyAuthority('ROLE_GIANG_VIEN', 'GIANG_VIEN')">
+                <div class="nav-section-title">Giảng Viên</div>
+                <ul class="sidebar-menu">
+                    <li class="menu-item">
+                        <a th:href="@{/giang-vien/dashboard}" class="menu-link active">
+                            <i class="bi bi-grid-1x2"></i>
+                            <span>Tổng quan</span>
+                        </a>
+                    </li>
+                    <li class="menu-item">
+                        <a th:href="@{/giang-vien/de-tai}" class="menu-link">
+                            <i class="bi bi-journal-check"></i>
+                            <span>Đề tài hướng dẫn</span>
+                        </a>
+                    </li>
+                    <li class="menu-item">
+                        <a th:href="@{/giang-vien/ho-so}" class="menu-link">
+                            <i class="bi bi-file-earmark-check"></i>
+                            <span>Duyệt hồ sơ đồ án</span>
+                        </a>
+                    </li>
+                    <li class="menu-item">
+                        <a th:href="@{/giang-vien/phan-bien}" class="menu-link">
+                            <i class="bi bi-pencil-square"></i>
+                            <span>Đánh giá phản biện</span>
+                        </a>
+                    </li>
+                    <li class="menu-item">
+                        <a th:href="@{/giang-vien/hoi-dong}" class="menu-link">
+                            <i class="bi bi-people-fill"></i>
+                            <span>Hội đồng tham gia</span>
+                        </a>
+                    </li>
+                    <li class="menu-item">
+                        <a th:href="@{/giang-vien/lich-bao-ve}" class="menu-link">
+                            <i class="bi bi-calendar-event"></i>
+                            <span>Lịch bảo vệ</span>
+                        </a>
+                    </li>
+                </ul>
+            </th:block>
+
+            <!-- ================= SINH VIÊN MENU ================= -->
+            <th:block sec:authorize="hasAnyAuthority('ROLE_SINH_VIEN', 'SINH_VIEN')">
+                <div class="nav-section-title">Sinh Viên</div>
+                <ul class="sidebar-menu">
+                    <li class="menu-item">
+                        <a th:href="@{/sinh-vien/dashboard}" class="menu-link active">
+                            <i class="bi bi-grid-1x2"></i>
+                            <span>Tổng quan tiến độ</span>
+                        </a>
+                    </li>
+                    <li class="menu-item">
+                        <a th:href="@{/sinh-vien/de-tai}" class="menu-link">
+                            <i class="bi bi-search"></i>
+                            <span>Đăng ký đề tài</span>
+                        </a>
+                    </li>
+                    <li class="menu-item">
+                        <a th:href="@{/sinh-vien/ho-so}" class="menu-link">
+                            <i class="bi bi-cloud-arrow-up"></i>
+                            <span>Nộp hồ sơ đồ án</span>
+                        </a>
+                    </li>
+                    <li class="menu-item">
+                        <a th:href="@{/sinh-vien/lich-bao-ve}" class="menu-link">
+                            <i class="bi bi-calendar-event"></i>
+                            <span>Lịch bảo vệ</span>
+                        </a>
+                    </li>
+                    <li class="menu-item">
+                        <a th:href="@{/sinh-vien/ket-qua}" class="menu-link">
+                            <i class="bi bi-award"></i>
+                            <span>Kết quả & Điểm</span>
+                        </a>
+                    </li>
+                </ul>
+            </th:block>
+        </div>
+
+        <!-- Sidebar Footer -->
+        <div class="sidebar-footer">
+            <span>Phiên bản v1.0.0</span>
+            <span class="badge bg-success-subtle text-success border border-success-subtle py-1" style="font-size: 0.65rem;">Trực tuyến</span>
+        </div>
+    </aside>
+</body>
+</html>

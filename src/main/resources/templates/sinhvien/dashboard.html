@@ -1,0 +1,190 @@
+<!DOCTYPE html>
+<html lang="vi" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Cổng Sinh Viên | QL Đồ Án & Hội Đồng</title>
+    <!-- Bootstrap 5 CSS -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+    <!-- Bootstrap Icons -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" rel="stylesheet">
+    <!-- Custom Enterprise Utility Design System Style -->
+    <link rel="stylesheet" th:href="@{/css/style.css}">
+</head>
+<body>
+
+    <!-- Top Navigation Header (Header-driven Layout) -->
+    <div th:replace="~{layout/header :: header}"></div>
+
+    <!-- Main Workspace Container -->
+    <main class="app-container">
+
+        <!-- Screen Header Bar -->
+        <div class="screen-header-bar">
+            <div>
+                <h1 class="screen-title">Cổng Tiến Độ Sinh Viên</h1>
+                <p class="screen-desc">
+                    Sinh viên <strong class="text-primary" th:text="${sinhVien != null ? sinhVien.hoTen : 'Sinh viên'}">Lê Quang C</strong>
+                    &bull; MSSV: <span class="font-monospace fw-semibold" th:text="${sinhVien != null ? sinhVien.maSinhVien : '20210001'}">20210001</span>
+                    &bull; Lớp: <span th:text="${sinhVien != null ? sinhVien.lop : 'CNTT-K15'}">CNTT-K15</span>
+                </p>
+            </div>
+            <div class="header-actions">
+                <a th:href="@{/sinh-vien/ho-so}" class="btn-enterprise-primary">
+                    <i class="bi bi-cloud-arrow-up"></i> Nộp báo cáo đồ án
+                </a>
+                <a th:href="@{/sinh-vien/de-tai}" class="btn-enterprise-secondary">
+                    <i class="bi bi-search"></i> Tra cứu đề tài
+                </a>
+            </div>
+        </div>
+
+        <!-- 2-Column Asymmetric Grid (~70% Main / ~30% Secondary) -->
+        <div class="enterprise-grid">
+
+            <!-- ================= CỘT CHÍNH (MAIN CONTENT - ~70%) ================= -->
+            <div class="main-column">
+
+                <!-- 1. Trạng Thái Đề Tài & Hồ Sơ Hiện Tại -->
+                <div class="enterprise-card">
+                    <div class="enterprise-card-header">
+                        <h2 class="enterprise-card-title">
+                            <i class="bi bi-journal-bookmark text-primary"></i>
+                            <span>Đề Tài Tốt Nghiệp Đang Đăng Ký</span>
+                        </h2>
+                        <span th:if="${hoSoHienTai != null}" class="status-pill status-approved">Hồ sơ hợp lệ</span>
+                    </div>
+                    <div class="enterprise-card-body">
+                        <!-- Case: Chưa có hồ sơ -->
+                        <div th:if="${hoSoHienTai == null}" class="text-center py-4">
+                            <p class="text-muted small mb-3">Bạn hiện tại chưa đăng ký đề tài hoặc nộp hồ sơ đồ án nào trong hệ thống.</p>
+                            <a th:href="@{/sinh-vien/de-tai}" class="btn-enterprise-primary">
+                                <i class="bi bi-plus-lg"></i> Tìm kiếm & Đăng ký đề tài
+                            </a>
+                        </div>
+
+                        <!-- Case: Đã có hồ sơ -->
+                        <div th:if="${hoSoHienTai != null}">
+                            <div class="mb-3">
+                                <div class="text-uppercase text-muted" style="font-size: 0.7rem; font-weight: 600;">Tên đề tài chính thức</div>
+                                <h3 class="fw-bold text-dark mb-1" style="font-size: 1.1rem;" th:text="${hoSoHienTai.deTai.tenDeTai}">Xây dựng hệ thống quản lý đồ án và hội đồng bảo vệ tốt nghiệp</h3>
+                                <div class="small text-secondary">
+                                    Cán bộ hướng dẫn: <strong class="text-primary" th:text="${hoSoHienTai.deTai.giangVienHuongDan.hoTen}">TS. Nguyễn Văn A</strong>
+                                    &bull; Lĩnh vực: <span th:text="${hoSoHienTai.deTai.linhVuc}">Công nghệ phần mềm</span>
+                                </div>
+                            </div>
+
+                            <!-- Lịch Bảo Vệ Card -->
+                            <div th:if="${lichBaoVe != null}" class="p-3 bg-light border border-primary-subtle rounded-2 mb-3">
+                                <div class="d-flex align-items-center gap-2 mb-1">
+                                    <i class="bi bi-calendar2-check-fill text-primary"></i>
+                                    <strong class="text-primary" style="font-size: 0.9rem;">Lịch Bảo Vệ Đồ Án Chính Thức</strong>
+                                    <span class="status-pill status-scheduled ms-auto">Đã lên lịch</span>
+                                </div>
+                                <div class="small text-dark">
+                                    Thời gian: <strong th:text="${#temporals.format(lichBaoVe.thoiGian, 'HH:mm - dd/MM/yyyy')}">08:30 - 15/06/2026</strong>
+                                    &bull; Địa điểm: <strong th:text="${lichBaoVe.diaDiem}">P.402 Nhà A1</strong>
+                                    &bull; Hội đồng: <strong th:text="${lichBaoVe.hoiDong.tenHoiDong}">Hội đồng Bảo vệ 01</strong>
+                                </div>
+                            </div>
+
+                            <!-- Quy trình 4 bước đồ án của sinh viên -->
+                            <div class="p-3 bg-white border rounded-2">
+                                <div class="small fw-bold text-uppercase text-muted mb-2" style="font-size: 0.7rem;">Tiến trình thực hiện</div>
+                                <div class="d-flex justify-content-between text-center" style="font-size: 0.75rem;">
+                                    <div class="text-success fw-semibold"><i class="bi bi-check-circle-fill"></i> Đăng ký ĐT</div>
+                                    <div class="text-success fw-semibold"><i class="bi bi-check-circle-fill"></i> Nộp báo cáo</div>
+                                    <div class="text-primary fw-semibold"><i class="bi bi-arrow-repeat"></i> Phản biện</div>
+                                    <div class="text-muted"><i class="bi bi-circle"></i> Ra Hội đồng</div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+            </div>
+
+            <!-- ================= CỘT PHỤ (~30%) ================= -->
+            <div class="sidebar-column">
+
+                <!-- Thẻ Thông Tin Sinh Viên -->
+                <div class="enterprise-card" th:if="${sinhVien != null}">
+                    <div class="enterprise-card-header">
+                        <h3 class="enterprise-card-title">
+                            <i class="bi bi-person-circle text-primary"></i>
+                            <span>Hồ Sơ Học Vụ</span>
+                        </h3>
+                    </div>
+                    <div class="enterprise-card-body">
+                        <div class="mb-2">
+                            <small class="text-muted d-block" style="font-size: 0.7rem; text-transform: uppercase;">Mã số sinh viên</small>
+                            <span class="fw-semibold text-primary font-monospace" th:text="${sinhVien.maSinhVien}">20210001</span>
+                        </div>
+                        <div class="mb-2">
+                            <small class="text-muted d-block" style="font-size: 0.7rem; text-transform: uppercase;">Họ và tên</small>
+                            <span class="fw-semibold text-dark" th:text="${sinhVien.hoTen}">Lê Quang C</span>
+                        </div>
+                        <div class="mb-2">
+                            <small class="text-muted d-block" style="font-size: 0.7rem; text-transform: uppercase;">Lớp & Khoa</small>
+                            <span class="fw-semibold text-dark" th:text="${sinhVien.lop} + ' &bull; ' + (${sinhVien.khoaBoMon != null ? sinhVien.khoaBoMon.maKhoa : 'CNTT'})">CNTT-K15 &bull; CNTT</span>
+                        </div>
+                        <div>
+                            <small class="text-muted d-block" style="font-size: 0.7rem; text-transform: uppercase;">Email sinh viên</small>
+                            <span class="fw-semibold text-dark font-monospace" style="font-size: 0.8rem;" th:text="${sinhVien.email}">lequangc@student.edu.vn</span>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Các Mốc Thời Gian Quan Trọng -->
+                <div class="enterprise-card">
+                    <div class="enterprise-card-header">
+                        <h3 class="enterprise-card-title">
+                            <i class="bi bi-calendar-event text-secondary"></i>
+                            <span>Mốc Thời Gian Đồ Án</span>
+                        </h3>
+                    </div>
+                    <div class="enterprise-card-body p-0">
+                        <ul class="widget-list">
+                            <li class="widget-item">
+                                <div class="widget-icon-box bg-light text-muted">
+                                    <i class="bi bi-flag"></i>
+                                </div>
+                                <div class="widget-content">
+                                    <div class="widget-title">Hạn nộp bản thảo đồ án</div>
+                                    <div class="widget-meta">Ngày 15/05/2026 &bull; Bắt buộc</div>
+                                </div>
+                            </li>
+
+                            <li class="widget-item">
+                                <div class="widget-icon-box bg-light text-muted">
+                                    <i class="bi bi-clipboard-check"></i>
+                                </div>
+                                <div class="widget-content">
+                                    <div class="widget-title">Công bố kết quả phản biện</div>
+                                    <div class="widget-meta">Ngày 30/05/2026</div>
+                                </div>
+                            </li>
+
+                            <li class="widget-item">
+                                <div class="widget-icon-box bg-light text-muted">
+                                    <i class="bi bi-award"></i>
+                                </div>
+                                <div class="widget-content">
+                                    <div class="widget-title">Lễ bảo vệ chính thức</div>
+                                    <div class="widget-meta">Ngày 15/06/2026</div>
+                                </div>
+                            </li>
+                        </ul>
+                    </div>
+                </div>
+
+            </div>
+
+        </div>
+
+    </main>
+
+    <!-- Bootstrap 5 JS Bundle -->
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+</body>
+</html>

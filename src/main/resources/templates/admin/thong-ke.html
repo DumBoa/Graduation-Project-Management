@@ -1,0 +1,439 @@
+<!DOCTYPE html>
+<html lang="vi" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Báo Cáo & Thống Kê Tổng Hợp | QL Đồ Án & Hội Đồng</title>
+    <!-- Bootstrap 5 CSS -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+    <!-- Bootstrap Icons -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" rel="stylesheet">
+    <!-- Custom Enterprise Style -->
+    <link rel="stylesheet" th:href="@{/css/style.css}">
+    <style>
+        @media print {
+            .enterprise-header, .header-actions, .grid-toolbar, .no-print {
+                display: none !important;
+            }
+            .app-container {
+                max-width: 100% !important;
+                padding: 0 !important;
+                margin: 0 !important;
+            }
+            .enterprise-card {
+                box-shadow: none !important;
+                border: 1px solid #ddd !important;
+                break-inside: avoid;
+            }
+        }
+        .stat-widget {
+            background: #ffffff;
+            border: 1px solid #e2e8f0;
+            border-radius: 8px;
+            padding: 1.25rem;
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+            box-shadow: 0 1px 3px rgba(0,0,0,0.04);
+            transition: transform 0.15s ease, box-shadow 0.15s ease;
+        }
+        .stat-widget:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 4px 6px -1px rgba(0,0,0,0.08);
+        }
+        .stat-widget-icon {
+            width: 52px;
+            height: 52px;
+            border-radius: 10px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.5rem;
+            flex-shrink: 0;
+        }
+        .stat-widget-info {
+            flex-grow: 1;
+        }
+        .stat-widget-label {
+            font-size: 0.8125rem;
+            color: #64748b;
+            font-weight: 500;
+            text-transform: uppercase;
+            letter-spacing: 0.025em;
+            margin-bottom: 0.25rem;
+        }
+        .stat-widget-value {
+            font-size: 1.625rem;
+            font-weight: 700;
+            color: #0f172a;
+            line-height: 1.2;
+        }
+        .stat-widget-sub {
+            font-size: 0.75rem;
+            color: #94a3b8;
+            margin-top: 0.25rem;
+        }
+    </style>
+</head>
+<body>
+
+    <!-- Top Navigation Header -->
+    <div th:replace="~{layout/header :: header}"></div>
+
+    <!-- Main Workspace Container -->
+    <main class="app-container">
+
+        <!-- Screen Header Bar -->
+        <div class="screen-header-bar">
+            <div>
+                <h1 class="screen-title">Báo Cáo & Thống Kê Tổng Hợp</h1>
+                <p class="screen-desc">Tổng hợp toàn diện dữ liệu đào tạo, tiến độ đồ án khóa luận và chất lượng bảo vệ hội đồng (UC11)</p>
+            </div>
+            <div class="header-actions">
+                <button type="button" class="btn-enterprise-secondary" onclick="window.print()">
+                    <i class="bi bi-printer"></i> In / Xuất báo cáo
+                </button>
+                <a th:href="@{/admin/thong-ke}" class="btn-enterprise-primary">
+                    <i class="bi bi-arrow-clockwise"></i> Làm mới dữ liệu
+                </a>
+            </div>
+        </div>
+
+        <!-- 1. Executive Summary KPI Widgets (4 columns) -->
+        <div class="row g-3 mb-4">
+            <!-- Widget 1: Sinh viên & Giảng viên -->
+            <div class="col-12 col-sm-6 col-xl-3">
+                <div class="stat-widget">
+                    <div class="stat-widget-icon bg-primary-subtle text-primary">
+                        <i class="bi bi-people-fill"></i>
+                    </div>
+                    <div class="stat-widget-info">
+                        <div class="stat-widget-label">Sinh viên / Giảng viên</div>
+                        <div class="stat-widget-value">
+                            <span th:text="${thongKe.totalSinhVien}">0</span>
+                            <span class="fs-6 fw-normal text-muted">/</span>
+                            <span class="fs-5 text-secondary" th:text="${thongKe.totalGiangVien}">0</span>
+                        </div>
+                        <div class="stat-widget-sub">
+                            Thuộc <strong class="text-dark" th:text="${thongKe.totalKhoa}">0</strong> khoa / bộ môn
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Widget 2: Đề tài & Hồ sơ -->
+            <div class="col-12 col-sm-6 col-xl-3">
+                <div class="stat-widget">
+                    <div class="stat-widget-icon bg-info-subtle text-info">
+                        <i class="bi bi-journal-bookmark-fill"></i>
+                    </div>
+                    <div class="stat-widget-info">
+                        <div class="stat-widget-label">Đề tài & Hồ sơ</div>
+                        <div class="stat-widget-value">
+                            <span th:text="${thongKe.totalDeTai}">0</span>
+                            <span class="fs-6 fw-normal text-muted">/</span>
+                            <span class="fs-5 text-secondary" th:text="${thongKe.totalHoSo}">0</span>
+                        </div>
+                        <div class="stat-widget-sub">
+                            Đã hoàn thành: <strong class="text-success" th:text="${thongKe.hoSoHoanThanh}">0</strong> hồ sơ
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Widget 3: Hội đồng & Lịch bảo vệ -->
+            <div class="col-12 col-sm-6 col-xl-3">
+                <div class="stat-widget">
+                    <div class="stat-widget-icon bg-warning-subtle text-warning">
+                        <i class="bi bi-calendar-event-fill"></i>
+                    </div>
+                    <div class="stat-widget-info">
+                        <div class="stat-widget-label">Hội đồng & Lịch BV</div>
+                        <div class="stat-widget-value">
+                            <span th:text="${thongKe.totalHoiDong}">0</span>
+                            <span class="fs-6 fw-normal text-muted">/</span>
+                            <span class="fs-5 text-secondary" th:text="${thongKe.totalLichBaoVe}">0</span>
+                        </div>
+                        <div class="stat-widget-sub">
+                            Đã đánh giá: <strong class="text-dark" th:text="${thongKe.totalKetQua}">0</strong> sinh viên
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Widget 4: Tỉ lệ đạt & Điểm TB -->
+            <div class="col-12 col-sm-6 col-xl-3">
+                <div class="stat-widget">
+                    <div class="stat-widget-icon bg-success-subtle text-success">
+                        <i class="bi bi-patch-check-fill"></i>
+                    </div>
+                    <div class="stat-widget-info">
+                        <div class="stat-widget-label">Tỉ lệ hoàn thành</div>
+                        <div class="stat-widget-value text-success">
+                            <span th:text="${thongKe.tiLeDat}">0</span>%
+                        </div>
+                        <div class="stat-widget-sub">
+                            Điểm TB: <strong class="text-dark" th:text="${thongKe.diemTrungBinh}">0.00</strong> | Đạt: <strong class="text-success" th:text="${thongKe.soLuongDat}">0</strong>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- 2. Breakdown Section: Trạng Thái Đề Tài & Trạng Thái Hồ Sơ -->
+        <div class="row g-3 mb-4">
+            <!-- Thống kê Đề tài theo trạng thái -->
+            <div class="col-12 col-lg-6">
+                <div class="enterprise-card h-100">
+                    <div class="enterprise-card-header">
+                        <h2 class="enterprise-card-title">
+                            <i class="bi bi-pie-chart text-primary"></i>
+                            <span>Phân Bố Trạng Thái Đề Tài</span>
+                        </h2>
+                        <span class="badge bg-light text-secondary border fw-medium" th:text="${thongKe.totalDeTai} + ' đề tài'">0 đề tài</span>
+                    </div>
+                    <div class="p-3">
+                        <div class="mb-3">
+                            <div class="d-flex justify-content-between align-items-center small mb-1">
+                                <span class="fw-medium text-dark"><i class="bi bi-hourglass-split text-warning me-1"></i> Chờ duyệt</span>
+                                <span class="fw-bold" th:text="${thongKe.deTaiChoDuyet} + ' đề tài'">0</span>
+                            </div>
+                            <div class="progress" style="height: 6px;">
+                                <div class="progress-bar bg-warning" role="progressbar" 
+                                     th:style="'width: ' + (${thongKe.totalDeTai > 0} ? (${thongKe.deTaiChoDuyet} * 100 / ${thongKe.totalDeTai}) : 0) + '%'"></div>
+                            </div>
+                        </div>
+
+                        <div class="mb-3">
+                            <div class="d-flex justify-content-between align-items-center small mb-1">
+                                <span class="fw-medium text-dark"><i class="bi bi-check-circle text-info me-1"></i> Đã duyệt (Chờ SV đăng ký)</span>
+                                <span class="fw-bold" th:text="${thongKe.deTaiDaDuyet} + ' đề tài'">0</span>
+                            </div>
+                            <div class="progress" style="height: 6px;">
+                                <div class="progress-bar bg-info" role="progressbar" 
+                                     th:style="'width: ' + (${thongKe.totalDeTai > 0} ? (${thongKe.deTaiDaDuyet} * 100 / ${thongKe.totalDeTai}) : 0) + '%'"></div>
+                            </div>
+                        </div>
+
+                        <div class="mb-3">
+                            <div class="d-flex justify-content-between align-items-center small mb-1">
+                                <span class="fw-medium text-dark"><i class="bi bi-gear-wide-connected text-primary me-1"></i> Đang thực hiện</span>
+                                <span class="fw-bold" th:text="${thongKe.deTaiDangThucHien} + ' đề tài'">0</span>
+                            </div>
+                            <div class="progress" style="height: 6px;">
+                                <div class="progress-bar bg-primary" role="progressbar" 
+                                     th:style="'width: ' + (${thongKe.totalDeTai > 0} ? (${thongKe.deTaiDangThucHien} * 100 / ${thongKe.totalDeTai}) : 0) + '%'"></div>
+                            </div>
+                        </div>
+
+                        <div class="mb-3">
+                            <div class="d-flex justify-content-between align-items-center small mb-1">
+                                <span class="fw-medium text-dark"><i class="bi bi-patch-check-fill text-success me-1"></i> Hoàn thành</span>
+                                <span class="fw-bold" th:text="${thongKe.deTaiHoanThanh} + ' đề tài'">0</span>
+                            </div>
+                            <div class="progress" style="height: 6px;">
+                                <div class="progress-bar bg-success" role="progressbar" 
+                                     th:style="'width: ' + (${thongKe.totalDeTai > 0} ? (${thongKe.deTaiHoanThanh} * 100 / ${thongKe.totalDeTai}) : 0) + '%'"></div>
+                            </div>
+                        </div>
+
+                        <div class="mb-1">
+                            <div class="d-flex justify-content-between align-items-center small mb-1">
+                                <span class="fw-medium text-dark"><i class="bi bi-x-circle text-danger me-1"></i> Bị từ chối</span>
+                                <span class="fw-bold text-danger" th:text="${thongKe.deTaiTuChoi} + ' đề tài'">0</span>
+                            </div>
+                            <div class="progress" style="height: 6px;">
+                                <div class="progress-bar bg-danger" role="progressbar" 
+                                     th:style="'width: ' + (${thongKe.totalDeTai > 0} ? (${thongKe.deTaiTuChoi} * 100 / ${thongKe.totalDeTai}) : 0) + '%'"></div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Thống kê Hồ sơ theo trạng thái -->
+            <div class="col-12 col-lg-6">
+                <div class="enterprise-card h-100">
+                    <div class="enterprise-card-header">
+                        <h2 class="enterprise-card-title">
+                            <i class="bi bi-folder-check text-success"></i>
+                            <span>Phân Bố Tiến Trình Hồ Sơ Đồ Án</span>
+                        </h2>
+                        <span class="badge bg-light text-secondary border fw-medium" th:text="${thongKe.totalHoSo} + ' hồ sơ'">0 hồ sơ</span>
+                    </div>
+                    <div class="p-3">
+                        <div class="row g-2 text-center mb-3">
+                            <div class="col-4">
+                                <div class="p-2 border rounded bg-light">
+                                    <div class="small text-muted">Chờ duyệt</div>
+                                    <div class="fs-5 fw-bold text-warning" th:text="${thongKe.hoSoChoDuyet}">0</div>
+                                </div>
+                            </div>
+                            <div class="col-4">
+                                <div class="p-2 border rounded bg-light">
+                                    <div class="small text-muted">Cần chỉnh sửa</div>
+                                    <div class="fs-5 fw-bold text-danger" th:text="${thongKe.hoSoCanChinhSua}">0</div>
+                                </div>
+                            </div>
+                            <div class="col-4">
+                                <div class="p-2 border rounded bg-light">
+                                    <div class="small text-muted">Đã duyệt</div>
+                                    <div class="fs-5 fw-bold text-info" th:text="${thongKe.hoSoDaDuyet}">0</div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="row g-2 text-center">
+                            <div class="col-4">
+                                <div class="p-2 border rounded bg-light">
+                                    <div class="small text-muted">Đã phản biện</div>
+                                    <div class="fs-5 fw-bold text-primary" th:text="${thongKe.hoSoDaPhanBien}">0</div>
+                                </div>
+                            </div>
+                            <div class="col-4">
+                                <div class="p-2 border rounded bg-light">
+                                    <div class="small text-muted">Đã bảo vệ</div>
+                                    <div class="fs-5 fw-bold text-secondary" th:text="${thongKe.hoSoDaBaoVe}">0</div>
+                                </div>
+                            </div>
+                            <div class="col-4">
+                                <div class="p-2 border rounded bg-success-subtle border-success-subtle">
+                                    <div class="small text-success fw-medium">Hoàn thành</div>
+                                    <div class="fs-5 fw-bold text-success" th:text="${thongKe.hoSoHoanThanh}">0</div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- 3. Quality & Defense Results Section -->
+        <div class="enterprise-card mb-4">
+            <div class="enterprise-card-header">
+                <h2 class="enterprise-card-title">
+                    <i class="bi bi-award-fill text-warning"></i>
+                    <span>Chất Lượng Bảo Vệ & Phân Loại Xếp Loại Hội Đồng</span>
+                </h2>
+                <span class="badge bg-light text-secondary border fw-medium" th:text="${thongKe.totalKetQua} + ' kết quả đã công bố'">0 kết quả</span>
+            </div>
+            <div class="p-3">
+                <div class="row g-3 align-items-center mb-3">
+                    <div class="col-12 col-md-3 text-center border-end">
+                        <div class="small text-muted text-uppercase fw-semibold">Điểm Trung Bình Hội Đồng</div>
+                        <div class="display-6 fw-bold text-primary my-1" th:text="${thongKe.diemTrungBinh}">0.00</div>
+                        <div class="small text-secondary">
+                            Cao nhất: <strong class="text-success" th:text="${thongKe.diemCaoNhat}">0.0</strong> | Thấp nhất: <strong class="text-danger" th:text="${thongKe.diemThapNhat}">0.0</strong>
+                        </div>
+                    </div>
+
+                    <div class="col-12 col-md-9">
+                        <div class="row g-2 text-center">
+                            <div class="col-6 col-sm">
+                                <div class="p-2 border rounded" style="background-color: #faf5ff; border-color: #d8b4fe !important;">
+                                    <div class="small fw-semibold" style="color: #7e22ce;">Xuất sắc</div>
+                                    <div class="small text-muted" style="font-size: 0.7rem;">&ge; 9.0</div>
+                                    <div class="fs-5 fw-bold" style="color: #6b21a8;" th:text="${thongKe.soLuongXuatSac}">0</div>
+                                </div>
+                            </div>
+                            <div class="col-6 col-sm">
+                                <div class="p-2 border rounded bg-success-subtle border-success-subtle">
+                                    <div class="small fw-semibold text-success">Giỏi</div>
+                                    <div class="small text-muted" style="font-size: 0.7rem;">8.0 - 8.9</div>
+                                    <div class="fs-5 fw-bold text-success" th:text="${thongKe.soLuongGioi}">0</div>
+                                </div>
+                            </div>
+                            <div class="col-6 col-sm">
+                                <div class="p-2 border rounded bg-primary-subtle border-primary-subtle">
+                                    <div class="small fw-semibold text-primary">Khá</div>
+                                    <div class="small text-muted" style="font-size: 0.7rem;">7.0 - 7.9</div>
+                                    <div class="fs-5 fw-bold text-primary" th:text="${thongKe.soLuongKha}">0</div>
+                                </div>
+                            </div>
+                            <div class="col-6 col-sm">
+                                <div class="p-2 border rounded bg-warning-subtle border-warning-subtle">
+                                    <div class="small fw-semibold text-warning-emphasis">Trung bình</div>
+                                    <div class="small text-muted" style="font-size: 0.7rem;">5.0 - 6.9</div>
+                                    <div class="fs-5 fw-bold text-warning-emphasis" th:text="${thongKe.soLuongTrungBinh}">0</div>
+                                </div>
+                            </div>
+                            <div class="col-6 col-sm">
+                                <div class="p-2 border rounded bg-danger-subtle border-danger-subtle">
+                                    <div class="small fw-semibold text-danger">Không đạt</div>
+                                    <div class="small text-muted" style="font-size: 0.7rem;">&lt; 5.0</div>
+                                    <div class="fs-5 fw-bold text-danger" th:text="${thongKe.soLuongYeuKem}">0</div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- 4. Department Summary Table -->
+        <div class="enterprise-card">
+            <div class="enterprise-card-header">
+                <h2 class="enterprise-card-title">
+                    <i class="bi bi-diagram-2 text-primary"></i>
+                    <span>Thống Kê Tiến Độ Theo Đơn Vị Khoa / Bộ Môn</span>
+                </h2>
+                <span class="badge bg-light text-secondary border fw-medium" th:text="${#lists.size(thongKe.thongKeTheoKhoa)} + ' đơn vị'">0 đơn vị</span>
+            </div>
+
+            <div class="data-table-wrapper">
+                <table class="enterprise-table">
+                    <thead>
+                        <tr>
+                            <th style="width: 50px; text-align: center;">STT</th>
+                            <th style="width: 130px;">Mã Khoa</th>
+                            <th>Tên Khoa / Bộ Môn</th>
+                            <th style="width: 140px; text-align: center;">Giảng Viên</th>
+                            <th style="width: 140px; text-align: center;">Sinh Viên</th>
+                            <th style="width: 140px; text-align: center;">Đề Tài Đăng Ký</th>
+                            <th style="width: 150px; text-align: center;">Hồ Sơ Hoàn Thành</th>
+                            <th style="width: 140px; text-align: center;">Bảo Vệ Đạt</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr th:each="k, iter : ${thongKe.thongKeTheoKhoa}">
+                            <td style="text-align: center;" class="text-muted" th:text="${iter.count}">1</td>
+                            <td>
+                                <strong class="text-primary font-monospace" th:text="${k.maKhoa}">CNTT</strong>
+                            </td>
+                            <td>
+                                <div class="fw-semibold text-dark" th:text="${k.tenKhoa}">Khoa Công Nghệ Thông Tin</div>
+                            </td>
+                            <td style="text-align: center;">
+                                <span class="badge bg-light text-secondary border font-monospace" th:text="${k.soGiangVien} + ' GV'">0 GV</span>
+                            </td>
+                            <td style="text-align: center;">
+                                <span class="badge bg-light text-secondary border font-monospace" th:text="${k.soSinhVien} + ' SV'">0 SV</span>
+                            </td>
+                            <td style="text-align: center;">
+                                <span class="status-pill status-scheduled" th:text="${k.soDeTai} + ' đề tài'">0 đề tài</span>
+                            </td>
+                            <td style="text-align: center;">
+                                <span class="status-pill status-approved" th:text="${k.soHoSoHoanThanh} + ' hoàn thành'">0 hoàn thành</span>
+                            </td>
+                            <td style="text-align: center;">
+                                <strong class="text-success font-monospace" th:text="${k.soBaoVeDat}">0</strong>
+                                <span class="text-muted small"> SV</span>
+                            </td>
+                        </tr>
+                        <tr th:if="${#lists.isEmpty(thongKe.thongKeTheoKhoa)}">
+                            <td colspan="8" class="text-center py-4 text-muted">
+                                <i class="bi bi-inbox fs-3 d-block mb-1"></i>
+                                Chưa có đơn vị khoa nào trong hệ thống.
+                            </td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+
+    </main>
+
+    <!-- Bootstrap 5 Bundle JS -->
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+</body>
+</html>

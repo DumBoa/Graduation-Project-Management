@@ -1,0 +1,252 @@
+<!DOCTYPE html>
+<html lang="vi" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Kết Quả & Điểm Bảo Vệ | QL Đồ Án & Hội Đồng</title>
+    <!-- Bootstrap 5 CSS -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+    <!-- Bootstrap Icons -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" rel="stylesheet">
+    <!-- Custom Enterprise Utility Design System Style -->
+    <link rel="stylesheet" th:href="@{/css/style.css}">
+</head>
+<body>
+
+    <!-- Top Navigation Header -->
+    <div th:replace="~{layout/header :: header}"></div>
+
+    <!-- Main Workspace Container -->
+    <main class="app-container">
+
+        <!-- Screen Header Bar -->
+        <div class="screen-header-bar">
+            <div>
+                <h1 class="screen-title">Tổng Hợp Kết Quả & Điểm Bảo Vệ</h1>
+                <p class="screen-desc">Lưu trữ kết quả đánh giá của hội đồng, tổng hợp điểm chính thức và xếp loại tốt nghiệp toàn trường</p>
+            </div>
+            <div class="header-actions">
+                <button type="button" class="btn-enterprise-primary" data-bs-toggle="modal" data-bs-target="#modalNhapDiemMoi">
+                    <i class="bi bi-award-fill"></i> Nhập điểm bảo vệ
+                </button>
+            </div>
+        </div>
+
+        <!-- Flash Messages -->
+        <div th:if="${successMessage}" class="alert alert-success d-flex align-items-center gap-2 py-2 px-3 small rounded-2 mb-3 border-success-subtle" role="alert">
+            <i class="bi bi-check-circle-fill flex-shrink-0 text-success"></i>
+            <span th:text="${successMessage}">Thao tác thành công!</span>
+        </div>
+
+        <div th:if="${errorMessage}" class="alert alert-danger d-flex align-items-center gap-2 py-2 px-3 small rounded-2 mb-3 border-danger-subtle" role="alert">
+            <i class="bi bi-exclamation-circle-fill flex-shrink-0 text-danger"></i>
+            <span th:text="${errorMessage}">Đã xảy ra lỗi!</span>
+        </div>
+
+        <!-- KPI Mini Cards -->
+        <div class="row g-3 mb-4">
+            <div class="col-sm-4">
+                <div class="stat-card p-3 border rounded-2 bg-white">
+                    <span class="text-secondary small d-block">Đã có kết quả bảo vệ</span>
+                    <h3 class="fs-4 fw-bold text-dark mb-0 mt-1" th:text="${#lists.size(ketQuaList)}">0</h3>
+                </div>
+            </div>
+            <div class="col-sm-4">
+                <div class="stat-card p-3 border rounded-2 bg-white">
+                    <span class="text-success small d-block">Số sinh viên ĐẠT</span>
+                    <h3 class="fs-4 fw-bold text-success mb-0 mt-1" th:text="${soDat}">0</h3>
+                </div>
+            </div>
+            <div class="col-sm-4">
+                <div class="stat-card p-3 border rounded-2 bg-white">
+                    <span class="text-danger small d-block">Số sinh viên KHÔNG ĐẠT</span>
+                    <h3 class="fs-4 fw-bold text-danger mb-0 mt-1" th:text="${soKhongDat}">0</h3>
+                </div>
+            </div>
+        </div>
+
+        <!-- Enterprise Card: Bảng Kết Quả & Điểm -->
+        <div class="enterprise-card">
+            <div class="enterprise-card-header">
+                <h2 class="enterprise-card-title">
+                    <i class="bi bi-award text-primary"></i>
+                    <span>Bảng Điểm & Xếp Loại Khóa Luận Tốt Nghiệp</span>
+                </h2>
+                <span class="badge bg-light text-secondary border fw-medium" style="font-size: 0.75rem;" th:text="${#lists.size(ketQuaList)} + ' sinh viên'">0 sinh viên</span>
+            </div>
+
+            <div class="data-table-wrapper">
+                <table class="enterprise-table">
+                    <thead>
+                        <tr>
+                            <th style="width: 50px; text-align: center;">STT</th>
+                            <th style="min-width: 170px;">Sinh Viên</th>
+                            <th style="min-width: 240px;">Đề Tài Đồ Án</th>
+                            <th style="min-width: 170px;">Hội Đồng Bảo Vệ</th>
+                            <th style="width: 100px; text-align: center;">Điểm PB</th>
+                            <th style="width: 100px; text-align: center;">Điểm HĐ</th>
+                            <th style="width: 110px; text-align: center;">Kết Quả</th>
+                            <th style="width: 120px; text-align: center;">Xếp Loại</th>
+                            <th style="width: 120px; text-align: right;">Thao Tác</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr th:each="kq, iter : ${ketQuaList}">
+                            <td style="text-align: center;" class="text-muted" th:text="${iter.count}">1</td>
+                            <td>
+                                <div class="fw-semibold text-dark" th:text="${kq.tenSinhVien}">Lê Quang C</div>
+                                <small class="text-muted font-monospace" style="font-size: 0.72rem;" th:text="'MSSV: ' + ${kq.maSinhVien} + ' (' + ${kq.lopSinhVien} + ')'">MSSV: 20210001</small>
+                            </td>
+                            <td>
+                                <div class="fw-medium text-dark mb-1" th:text="${kq.tenDeTai}">Tên đề tài</div>
+                                <span class="badge bg-light text-secondary border font-monospace" style="font-size: 0.7rem;" th:text="${kq.maDeTai}">DT001</span>
+                            </td>
+                            <td>
+                                <span class="fw-medium text-primary" th:text="${kq.tenHoiDong}">Hội đồng CNTT 01</span>
+                            </td>
+                            <td style="text-align: center;">
+                                <span class="font-monospace fw-semibold text-secondary" th:text="${kq.diemPhanBien != null ? kq.diemPhanBien : 'N/A'}">8.5</span>
+                            </td>
+                            <td style="text-align: center;">
+                                <strong class="fs-6 font-monospace text-dark" th:text="${kq.diem}">9.0</strong>
+                            </td>
+                            <td style="text-align: center;">
+                                <span th:if="${kq.ketQua == 'DAT'}" class="status-pill status-approved">
+                                    <i class="bi bi-check-circle-fill me-1"></i> Đạt
+                                </span>
+                                <span th:if="${kq.ketQua == 'KHONG_DAT'}" class="status-pill status-danger">
+                                    <i class="bi bi-x-circle-fill me-1"></i> Không đạt
+                                </span>
+                            </td>
+                            <td style="text-align: center;">
+                                <span class="badge bg-light text-dark border fw-medium" th:text="${kq.xepLoai}">Xuất sắc</span>
+                            </td>
+                            <td style="text-align: right;">
+                                <div class="d-inline-flex gap-1">
+                                    <!-- Nút Sửa điểm -->
+                                    <button type="button" class="btn btn-sm btn-outline-primary py-0 px-2" style="font-size: 0.75rem;"
+                                            data-bs-toggle="modal" th:data-bs-target="'#modalSuaDiem_' + ${kq.ketQuaBaoVeId}">
+                                        <i class="bi bi-pencil-square"></i>
+                                    </button>
+
+                                    <!-- Nút Xóa điểm -->
+                                    <form th:action="@{'/admin/ket-qua/xoa/' + ${kq.ketQuaBaoVeId}}" method="post"
+                                          onsubmit="return confirm('Bạn có chắc chắn muốn xóa điểm này?');" class="d-inline">
+                                        <button type="submit" class="btn btn-sm btn-outline-danger py-0 px-2" style="font-size: 0.75rem;">
+                                            <i class="bi bi-trash"></i>
+                                        </button>
+                                    </form>
+                                </div>
+
+                                <!-- Modal Sửa Điểm -->
+                                <div class="modal fade" th:id="'modalSuaDiem_' + ${kq.ketQuaBaoVeId}" tabindex="-1" aria-hidden="true" style="text-align: left;">
+                                    <div class="modal-dialog modal-dialog-centered">
+                                        <div class="modal-content border" style="border-radius: var(--radius-sm);">
+                                            <form th:action="@{/admin/ket-qua/nhap-diem}" method="post">
+                                                <input type="hidden" name="lichBaoVeId" th:value="${kq.lichBaoVeId}">
+                                                <div class="modal-header py-2 px-3 border-bottom">
+                                                    <h5 class="modal-title fs-6 fw-bold text-dark">
+                                                        <i class="bi bi-pencil-square text-primary me-1"></i> Chỉnh Sửa Điểm Bảo Vệ
+                                                    </h5>
+                                                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+                                                </div>
+                                                <div class="modal-body p-3">
+                                                    <div class="mb-3 p-2 bg-light rounded border small">
+                                                        Sinh viên: <strong class="text-dark" th:text="${kq.tenSinhVien}">Lê Quang C</strong>
+                                                        <div>Đề tài: <span class="text-secondary" th:text="${kq.tenDeTai}">Tên đề tài</span></div>
+                                                    </div>
+
+                                                    <div class="row g-2 mb-3">
+                                                        <div class="col-sm-6">
+                                                            <label class="form-label small fw-semibold text-secondary mb-1">Điểm Hội Đồng (0 - 10) <span class="text-danger">*</span></label>
+                                                            <input type="number" step="0.1" min="0" max="10" name="diem" th:value="${kq.diem}" class="form-control form-control-sm font-monospace fs-6 fw-bold" required>
+                                                        </div>
+                                                        <div class="col-sm-6">
+                                                            <label class="form-label small fw-semibold text-secondary mb-1">Link File Biên Bản</label>
+                                                            <input type="url" name="fileKetQua" th:value="${kq.fileKetQua}" class="form-control form-control-sm">
+                                                        </div>
+                                                    </div>
+
+                                                    <div class="mb-2">
+                                                        <label class="form-label small fw-semibold text-secondary mb-1">Nhận xét của Hội đồng</label>
+                                                        <textarea name="nhanXet" rows="3" class="form-control form-control-sm" th:text="${kq.nhanXet}"></textarea>
+                                                    </div>
+                                                </div>
+                                                <div class="modal-footer py-2 px-3 bg-light border-top">
+                                                    <button type="button" class="btn-enterprise-secondary" data-bs-dismiss="modal">Hủy bỏ</button>
+                                                    <button type="submit" class="btn-enterprise-primary">Cập nhật điểm</button>
+                                                </div>
+                                            </form>
+                                        </div>
+                                    </div>
+                                </div>
+
+                            </td>
+                        </tr>
+
+                        <tr th:if="${#lists.isEmpty(ketQuaList)}">
+                            <td colspan="9" class="text-center py-5 text-muted">
+                                <i class="bi bi-award fs-2 d-block mb-2 text-secondary"></i>
+                                <span>Chưa có kết quả bảo vệ nào được ghi nhận</span>
+                            </td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+
+    </main>
+
+    <!-- Modal Nhập Điểm Cho Ca Bảo Vệ Mới -->
+    <div class="modal fade" id="modalNhapDiemMoi" tabindex="-1" aria-hidden="true">
+        <div class="modal-dialog modal-dialog-centered">
+            <div class="modal-content border" style="border-radius: var(--radius-sm);">
+                <form th:action="@{/admin/ket-qua/nhap-diem}" method="post">
+                    <div class="modal-header py-2 px-3 border-bottom">
+                        <h5 class="modal-title fs-6 fw-bold text-dark">
+                            <i class="bi bi-award-fill text-primary me-1"></i> Nhập Điểm Hội Đồng Bảo Vệ
+                        </h5>
+                        <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+                    </div>
+                    <div class="modal-body p-3">
+                        <div class="mb-3">
+                            <label class="form-label small fw-semibold text-secondary mb-1">Chọn Ca Bảo Vệ Của Sinh Viên <span class="text-danger">*</span></label>
+                            <select name="lichBaoVeId" class="form-select form-select-sm" required>
+                                <option value="">-- Chọn ca bảo vệ --</option>
+                                <option th:each="lbv : ${lichList}"
+                                        th:value="${lbv.lichBaoVeId}"
+                                        th:text="${lbv.tenSinhVien} + ' (' + ${lbv.maSinhVien} + ') - HĐ: ' + ${lbv.tenHoiDong}">
+                                    Lê Quang C (20210001) - HĐ CNTT 01
+                                </option>
+                            </select>
+                        </div>
+
+                        <div class="row g-2 mb-3">
+                            <div class="col-sm-6">
+                                <label class="form-label small fw-semibold text-secondary mb-1">Điểm Hội Đồng (0 - 10) <span class="text-danger">*</span></label>
+                                <input type="number" step="0.1" min="0" max="10" name="diem" class="form-control form-control-sm font-monospace fs-6 fw-bold" placeholder="Ví dụ: 8.5" required>
+                            </div>
+                            <div class="col-sm-6">
+                                <label class="form-label small fw-semibold text-secondary mb-1">Link File Biên Bản Chấm</label>
+                                <input type="url" name="fileKetQua" class="form-control form-control-sm" placeholder="https://drive.google.com/...">
+                            </div>
+                        </div>
+
+                        <div class="mb-2">
+                            <label class="form-label small fw-semibold text-secondary mb-1">Nhận xét tổng thể của Hội đồng</label>
+                            <textarea name="nhanXet" rows="3" class="form-control form-control-sm" placeholder="Sinh viên nắm vững kiến thức, trả lời lưu loát..."></textarea>
+                        </div>
+                    </div>
+                    <div class="modal-footer py-2 px-3 bg-light border-top">
+                        <button type="button" class="btn-enterprise-secondary" data-bs-dismiss="modal">Hủy bỏ</button>
+                        <button type="submit" class="btn-enterprise-primary">Lưu kết quả</button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <!-- Bootstrap 5 JS Bundle -->
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+</body>
+</html>

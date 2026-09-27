@@ -1,0 +1,1056 @@
+<!DOCTYPE html>
+<html lang="vi" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Quản Lý Giảng Viên | QL Đồ Án & Hội Đồng</title>
+    <!-- Bootstrap 5 CSS -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+    <!-- Bootstrap Icons -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" rel="stylesheet">
+    <!-- Custom Enterprise Utility Design System Style -->
+    <link rel="stylesheet" th:href="@{/css/style.css}">
+</head>
+<body>
+
+    <!-- Top Navigation Header (Header-driven Layout) -->
+    <div th:replace="~{layout/header :: header}"></div>
+
+    <!-- Main Workspace Container (Max ~1440px) -->
+    <main class="app-container">
+
+        <!-- Screen Header Bar with Actions Cluster -->
+        <div class="screen-header-bar">
+            <div>
+                <h1 class="screen-title">Quản Lý Cán Bộ Giảng Viên</h1>
+                <p class="screen-desc">Quản lý đội ngũ giảng viên hướng dẫn, phân công phản biện và phân bổ thành viên hội đồng bảo vệ</p>
+            </div>
+            <div class="header-actions d-flex align-items-center gap-2">
+                <!-- Nút Xuất CSV/Excel -->
+                <a th:href="@{/admin/giang-vien/export-csv}" class="btn-enterprise-secondary" title="Xuất toàn bộ danh sách ra file CSV / Excel">
+                    <i class="bi bi-file-earmark-arrow-down"></i> Xuất Excel / CSV
+                </a>
+
+                <!-- Nút Nhập CSV/Excel -->
+                <button type="button" class="btn-enterprise-secondary" data-bs-toggle="modal" data-bs-target="#modalImportCsv">
+                    <i class="bi bi-file-earmark-arrow-up"></i> Nhập từ CSV
+                </button>
+
+                <!-- Nút Thêm mới -->
+                <button type="button" class="btn-enterprise-primary" id="btnOpenCreateModal">
+                    <i class="bi bi-person-plus-fill"></i> Thêm Giảng viên mới
+                </button>
+            </div>
+        </div>
+
+        <!-- Flash Messages (Alerts) -->
+        <div th:if="${successMessage}" class="alert alert-success d-flex align-items-center gap-2 py-2 px-3 small rounded-2 mb-3 border-success-subtle" role="alert">
+            <i class="bi bi-check-circle-fill flex-shrink-0 text-success"></i>
+            <span th:text="${successMessage}">Thao tác thành công!</span>
+        </div>
+
+        <div th:if="${errorMessage}" class="alert alert-danger d-flex align-items-center gap-2 py-2 px-3 small rounded-2 mb-3 border-danger-subtle" role="alert">
+            <i class="bi bi-exclamation-circle-fill flex-shrink-0 text-danger"></i>
+            <span th:text="${errorMessage}">Đã xảy ra lỗi!</span>
+        </div>
+
+        <!-- Enterprise Card: Bảng Dữ Liệu Giảng Viên -->
+        <div class="enterprise-card">
+            <div class="enterprise-card-header">
+                <h2 class="enterprise-card-title">
+                    <i class="bi bi-person-badge text-primary"></i>
+                    <span>Danh Sách Cán Bộ Giảng Viên</span>
+                </h2>
+                <span class="badge bg-light text-secondary border fw-medium" style="font-size: 0.75rem;" th:text="${#lists.size(giangVienList)} + ' cán bộ phù hợp'">0 cán bộ</span>
+            </div>
+
+            <!-- Toolbar: Tìm kiếm & Bộ lọc thông minh (Smart Filter) -->
+            <div class="grid-toolbar">
+                <form th:action="@{/admin/giang-vien}" method="get" class="d-flex align-items-center gap-2 flex-wrap w-100">
+                    <!-- Ô tìm kiếm keyword -->
+                    <div class="grid-search-box" style="min-width: 260px; flex: 1;">
+                        <i class="bi bi-search grid-search-icon"></i>
+                        <input type="text" name="keyword" th:value="${keyword}" class="grid-search-input" placeholder="Tìm theo mã GV, họ tên, email, SĐT...">
+                    </div>
+
+                    <!-- Dropdown lọc theo Khoa / Bộ môn -->
+                    <div style="min-width: 200px;">
+                        <select name="khoaId" class="form-select form-select-sm" style="font-size: 0.8125rem; height: 34px;">
+                            <option value="">-- Tất cả Khoa / Bộ môn --</option>
+                            <option th:each="k : ${khoaList}"
+                                    th:value="${k.khoaBoMonId}"
+                                    th:text="${k.tenKhoa} + ' (' + ${k.maKhoa} + ')'"
+                                    th:selected="${khoaId != null and khoaId == k.khoaBoMonId}">
+                                Khoa CNTT
+                            </option>
+                        </select>
+                    </div>
+
+                    <!-- Dropdown lọc theo Học vị -->
+                    <div style="min-width: 160px;">
+                        <select name="hocVi" class="form-select form-select-sm" style="font-size: 0.8125rem; height: 34px;">
+                            <option value="">-- Học vị: Tất cả --</option>
+                            <option th:each="hv : ${hocViList}"
+                                    th:value="${hv}"
+                                    th:text="${hv}"
+                                    th:selected="${hocVi != null and hocVi == hv}">
+                                Tiến sĩ
+                            </option>
+                        </select>
+                    </div>
+
+                    <!-- Dropdown lọc theo Tài khoản -->
+                    <div style="min-width: 170px;">
+                        <select name="tkStatus" class="form-select form-select-sm" style="font-size: 0.8125rem; height: 34px;">
+                            <option value="">-- Tài khoản: Tất cả --</option>
+                            <option value="HOAT_DONG" th:selected="${tkStatus == 'HOAT_DONG'}">Đang hoạt động</option>
+                            <option value="BI_KHOA" th:selected="${tkStatus == 'BI_KHOA'}">Đang bị khóa</option>
+                        </select>
+                    </div>
+
+                    <button type="submit" class="btn-enterprise-secondary" style="height: 34px;">
+                        <i class="bi bi-funnel"></i> Lọc
+                    </button>
+
+                    <a th:href="@{/admin/giang-vien}"
+                       th:if="${(keyword != null and keyword != '') or khoaId != null or (hocVi != null and hocVi != '') or (tkStatus != null and tkStatus != '')}"
+                       class="btn-enterprise-secondary text-danger" style="height: 34px;" title="Xóa bộ lọc">
+                        <i class="bi bi-x-lg"></i> Bỏ lọc
+                    </a>
+                </form>
+            </div>
+
+            <!-- Data Table (Clean, Responsive, Không render Modal ẩn trong dòng) -->
+            <div class="data-table-wrapper">
+                <table class="enterprise-table" id="tableGiangVien">
+                    <thead>
+                        <tr>
+                            <th style="width: 40px; text-align: center;">
+                                <input type="checkbox" class="form-check-input" id="checkAll">
+                            </th>
+                            <th style="width: 50px; text-align: center;">STT</th>
+                            <th style="width: 110px;">Mã GV</th>
+                            <th style="min-width: 220px;">Họ và Tên</th>
+                            <th style="width: 110px;">Học Vị</th>
+                            <th style="min-width: 170px;">Khoa / Bộ Môn</th>
+                            <th style="min-width: 190px;">Liên Hệ</th>
+                            <th style="width: 130px; text-align: center;">Tài Khoản</th>
+                            <th style="min-width: 160px; text-align: center;">Nhiệm Vụ Đồ Án</th>
+                            <th style="width: 130px; text-align: right;">Thao Tác</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr th:each="gv, iter : ${giangVienList}"
+                            class="lecturer-row"
+                            th:id="'row_gv_' + ${gv.giangVienId}"
+                            th:data-id="${gv.giangVienId}"
+                            th:data-magv="${gv.maGiangVien}"
+                            th:data-hoten="${gv.hoTen}"
+                            th:data-hocvi="${gv.hocVi}"
+                            th:data-email="${gv.email}"
+                            th:data-sdt="${gv.soDienThoai}"
+                            th:data-khoaid="${gv.khoaBoMonId}"
+                            th:data-tenkhoa="${gv.tenKhoa}"
+                            th:data-tendangnhap="${gv.tenDangNhap}"
+                            th:data-trangthaitk="${gv.trangThaiTaiKhoan}"
+                            th:data-sodetai="${gv.soDeTaiHuongDan}"
+                            th:data-sophanbien="${gv.soHoSoPhanBien}"
+                            th:data-sohoidong="${gv.soHoiDongThamGia}"
+                            th:data-danhsachdetai="${#strings.listJoin(gv.danhSachDeTai, ';;;')}">
+
+                            <!-- Checkbox -->
+                            <td style="text-align: center;">
+                                <input type="checkbox" class="form-check-input row-checkbox" th:value="${gv.giangVienId}">
+                            </td>
+
+                            <!-- STT -->
+                            <td style="text-align: center;" class="text-muted" th:text="${iter.count}">1</td>
+
+                            <!-- Mã Giảng Viên -->
+                            <td>
+                                <a href="javascript:void(0)" class="fw-bold font-monospace text-primary text-decoration-none btn-open-drawer"
+                                   th:text="${gv.maGiangVien}" title="Bấm để xem hồ sơ chi tiết">GV001</a>
+                            </td>
+
+                            <!-- Họ và Tên + Initials Avatar -->
+                            <td>
+                                <div class="d-flex align-items-center gap-2">
+                                    <div class="avatar-circle" th:data-name="${gv.hoTen}" style="background-color: #2563eb;">
+                                        <span th:text="${#strings.substring(gv.hoTen, 0, 1)}">N</span>
+                                    </div>
+                                    <div>
+                                        <a href="javascript:void(0)" class="fw-semibold text-dark text-decoration-none btn-open-drawer d-block"
+                                           th:text="${gv.hoTen}">TS. Nguyễn Văn A</a>
+                                        <small class="text-muted font-monospace" style="font-size: 0.72rem;" th:text="'User: ' + ${gv.tenDangNhap}">User: gv_nguyenvana</small>
+                                    </div>
+                                </div>
+                            </td>
+
+                            <!-- Học Vị -->
+                            <td>
+                                <span class="badge bg-light text-primary border border-primary-subtle fw-medium" th:text="${gv.hocVi}">Tiến sĩ</span>
+                            </td>
+
+                            <!-- Khoa / Bộ Môn -->
+                            <td>
+                                <div class="text-secondary small fw-medium" th:text="${gv.tenKhoa != null ? gv.tenKhoa : 'Chưa phân khoa'}">Khoa CNTT</div>
+                            </td>
+
+                            <!-- Liên Hệ -->
+                            <td>
+                                <div class="small text-dark text-truncate" style="max-width: 180px;">
+                                    <i class="bi bi-envelope text-secondary me-1"></i>
+                                    <a th:href="'mailto:' + ${gv.email}" class="text-decoration-none text-dark" th:text="${gv.email}">gv.a@university.edu.vn</a>
+                                </div>
+                                <div class="small text-muted" th:if="${gv.soDienThoai != null and gv.soDienThoai != ''}">
+                                    <i class="bi bi-telephone text-secondary me-1"></i>
+                                    <span th:text="${gv.soDienThoai}">0912345678</span>
+                                </div>
+                            </td>
+
+                            <!-- Tài Khoản (Quick Interactive Toggle Switch 1-Click) -->
+                            <td style="text-align: center;">
+                                <div class="d-flex align-items-center justify-content-center gap-2">
+                                    <div class="form-check form-switch m-0 p-0" style="min-height: auto;">
+                                        <input class="form-check-input status-toggle-switch" type="checkbox" role="switch"
+                                               th:checked="${gv.trangThaiTaiKhoan}"
+                                               th:data-id="${gv.giangVienId}"
+                                               th:title="${gv.trangThaiTaiKhoan} ? 'Đang hoạt động - Bấm để khóa' : 'Bị khóa - Bấm để mở'">
+                                    </div>
+                                    <span class="status-label small fw-medium"
+                                          th:classappend="${gv.trangThaiTaiKhoan} ? 'text-success' : 'text-danger'"
+                                          style="font-size: 0.725rem;"
+                                          th:text="${gv.trangThaiTaiKhoan} ? 'Hoạt động' : 'Bị khóa'">Hoạt động</span>
+                                </div>
+                            </td>
+
+                            <!-- Nhiệm Vụ Đồ Án -->
+                            <td style="text-align: center;">
+                                <div class="d-flex flex-column gap-1 align-items-center">
+                                    <span class="status-pill status-scheduled" style="font-size: 0.72rem;" title="Số đề tài đang hướng dẫn">
+                                        <i class="bi bi-journal-bookmark me-1"></i> <span th:text="${gv.soDeTaiHuongDan}">0</span> Đề tài HD
+                                    </span>
+                                    <div class="d-flex gap-1">
+                                        <span class="badge bg-light text-secondary border" style="font-size: 0.68rem;" title="Số đồ án phản biện">
+                                            PB: <strong th:text="${gv.soHoSoPhanBien}">0</strong>
+                                        </span>
+                                        <span class="badge bg-light text-secondary border" style="font-size: 0.68rem;" title="Số hội đồng tham gia">
+                                            HĐ: <strong th:text="${gv.soHoiDongThamGia}">0</strong>
+                                        </span>
+                                    </div>
+                                </div>
+                            </td>
+
+                            <!-- Thao Tác (Actions Cluster) -->
+                            <td style="text-align: right;">
+                                <div class="d-inline-flex align-items-center gap-1">
+                                    <!-- Nút Xem chi tiết (Mở Drawer) -->
+                                    <button type="button" class="btn btn-sm btn-outline-info py-0 px-2 btn-open-drawer" style="font-size: 0.75rem;" title="Xem hồ sơ & nhiệm vụ đồ án">
+                                        <i class="bi bi-eye"></i>
+                                    </button>
+
+                                    <!-- Nút Sửa (Mở Single Modal) -->
+                                    <button type="button" class="btn btn-sm btn-outline-primary py-0 px-2 btn-open-edit" style="font-size: 0.75rem;" title="Chỉnh sửa thông tin">
+                                        <i class="bi bi-pencil-square"></i>
+                                    </button>
+
+                                    <!-- Dropdown Thao tác khác -->
+                                    <div class="dropdown d-inline-block">
+                                        <button class="btn btn-sm btn-outline-secondary py-0 px-1" type="button" data-bs-toggle="dropdown" aria-expanded="false" style="font-size: 0.75rem;">
+                                            <i class="bi bi-three-dots-vertical"></i>
+                                        </button>
+                                        <ul class="dropdown-menu dropdown-menu-end shadow-sm" style="font-size: 0.8125rem;">
+                                            <li>
+                                                <button class="dropdown-item btn-action-reset-pass" type="button">
+                                                    <i class="bi bi-key text-warning me-2"></i> Đặt lại mật khẩu (123456)
+                                                </button>
+                                            </li>
+                                            <li><hr class="dropdown-divider my-1"></li>
+                                            <li>
+                                                <button class="dropdown-item text-danger btn-action-delete" type="button">
+                                                    <i class="bi bi-trash me-2"></i> Xóa giảng viên
+                                                </button>
+                                            </li>
+                                        </ul>
+                                    </div>
+                                </div>
+                            </td>
+                        </tr>
+
+                        <!-- Empty State -->
+                        <tr th:if="${#lists.isEmpty(giangVienList)}">
+                            <td colspan="10" class="text-center py-5 text-muted">
+                                <i class="bi bi-person-x fs-2 d-block mb-2 text-secondary"></i>
+                                <span class="fw-semibold">Không tìm thấy Giảng viên nào phù hợp với bộ lọc</span>
+                                <div class="small mt-1 text-muted">Vui lòng điều chỉnh lại từ khóa hoặc các tiêu chí lọc.</div>
+                            </td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+
+    </main>
+
+    <!-- =======================================================
+         OFFCANVAS DRAWER: CHI TIẾT GIẢNG VIÊN & NHIỆM VỤ ĐỒ ÁN
+         ======================================================= -->
+    <div class="offcanvas offcanvas-end offcanvas-student-detail" tabindex="-1" id="offcanvasDetailGv" aria-labelledby="offcanvasDetailLabel">
+        <div class="offcanvas-header border-bottom py-3 px-4 bg-light">
+            <div class="d-flex align-items-center gap-3">
+                <div class="avatar-circle" id="drawerAvatar" style="width: 44px; height: 44px; font-size: 1.1rem; background-color: #2563eb;">
+                    GV
+                </div>
+                <div>
+                    <h5 class="offcanvas-title fs-6 fw-bold text-dark mb-0" id="drawerHoTen">TS. Nguyễn Văn A</h5>
+                    <div class="small text-muted mt-0">
+                        <span class="font-monospace text-primary fw-semibold" id="drawerMaGv">GV001</span>
+                        <span class="mx-1">&bull;</span>
+                        <span id="drawerHocVi" class="badge bg-light text-primary border">Tiến sĩ</span>
+                        <span class="mx-1">&bull;</span>
+                        <span id="drawerKhoa">Khoa CNTT</span>
+                    </div>
+                </div>
+            </div>
+            <button type="button" class="btn-close text-reset" data-bs-dismiss="offcanvas" aria-label="Close"></button>
+        </div>
+
+        <div class="offcanvas-body p-4">
+            <!-- Thống kê nhanh nhiệm vụ -->
+            <div class="row g-2 mb-3">
+                <div class="col-4">
+                    <div class="p-2 border rounded bg-light text-center">
+                        <span class="d-block small text-muted">Hướng dẫn</span>
+                        <strong class="text-primary fs-6" id="drawerStatHd">0</strong>
+                    </div>
+                </div>
+                <div class="col-4">
+                    <div class="p-2 border rounded bg-light text-center">
+                        <span class="d-block small text-muted">Phản biện</span>
+                        <strong class="text-info fs-6" id="drawerStatPb">0</strong>
+                    </div>
+                </div>
+                <div class="col-4">
+                    <div class="p-2 border rounded bg-light text-center">
+                        <span class="d-block small text-muted">Hội đồng</span>
+                        <strong class="text-secondary fs-6" id="drawerStatHdDong">0</strong>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Tab Chi tiết -->
+            <ul class="nav nav-tabs nav-fill mb-3" id="drawerTab" role="tablist">
+                <li class="nav-item" role="presentation">
+                    <button class="nav-link active py-2 small fw-semibold" id="tab-info-tab" data-bs-toggle="tab" data-bs-target="#tab-info" type="button" role="tab">
+                        <i class="bi bi-person me-1"></i> Thông Tin Cá Nhân
+                    </button>
+                </li>
+                <li class="nav-item" role="presentation">
+                    <button class="nav-link py-2 small fw-semibold" id="tab-nhiemvu-tab" data-bs-toggle="tab" data-bs-target="#tab-nhiemvu" type="button" role="tab">
+                        <i class="bi bi-briefcase me-1"></i> Đề Tài Hướng Dẫn
+                    </button>
+                </li>
+                <li class="nav-item" role="presentation">
+                    <button class="nav-link py-2 small fw-semibold" id="tab-account-tab" data-bs-toggle="tab" data-bs-target="#tab-account" type="button" role="tab">
+                        <i class="bi bi-shield-lock me-1"></i> Tài Khoản
+                    </button>
+                </li>
+            </ul>
+
+            <div class="tab-content" id="drawerTabContent">
+                <!-- Tab 1: Thông tin cá nhân -->
+                <div class="tab-pane fade show active" id="tab-info" role="tabpanel">
+                    <div class="border rounded p-3 bg-light">
+                        <dl class="row mb-0 small">
+                            <dt class="col-sm-5 text-secondary">Mã giảng viên:</dt>
+                            <dd class="col-sm-7 fw-bold font-monospace text-primary" id="drawerInfoMaGv">GV001</dd>
+
+                            <dt class="col-sm-5 text-secondary">Họ và tên:</dt>
+                            <dd class="col-sm-7 fw-semibold text-dark" id="drawerInfoHoTen">TS. Nguyễn Văn A</dd>
+
+                            <dt class="col-sm-5 text-secondary">Học vị:</dt>
+                            <dd class="col-sm-7 fw-medium" id="drawerInfoHocVi">Tiến sĩ</dd>
+
+                            <dt class="col-sm-5 text-secondary">Khoa / Bộ môn:</dt>
+                            <dd class="col-sm-7 fw-medium" id="drawerInfoKhoa">Khoa CNTT</dd>
+
+                            <dt class="col-sm-5 text-secondary border-top pt-2">Email công tác:</dt>
+                            <dd class="col-sm-7 border-top pt-2 text-break" id="drawerInfoEmail">gv.a@university.edu.vn</dd>
+
+                            <dt class="col-sm-5 text-secondary">Số điện thoại:</dt>
+                            <dd class="col-sm-7" id="drawerInfoSdt">0912345678</dd>
+                        </dl>
+                    </div>
+                </div>
+
+                <!-- Tab 2: Nhiệm vụ đề tài -->
+                <div class="tab-pane fade" id="tab-nhiemvu" role="tabpanel">
+                    <div class="border rounded p-3 bg-light">
+                        <div class="fw-semibold small text-dark mb-2">Các đề tài đang phụ trách hướng dẫn:</div>
+                        <ul class="list-group list-group-flush border rounded-2 bg-white" id="drawerDeTaiList">
+                            <!-- Injected via JS -->
+                        </ul>
+                        <div id="drawerNoDeTaiMsg" class="text-center py-4 text-muted d-none">
+                            <i class="bi bi-journal-x fs-2 d-block mb-2 text-secondary"></i>
+                            <span>Giảng viên hiện chưa hướng dẫn đề tài tốt nghiệp nào.</span>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Tab 3: Tài khoản & Bảo mật -->
+                <div class="tab-pane fade" id="tab-account" role="tabpanel">
+                    <div class="border rounded p-3 bg-light mb-3">
+                        <dl class="row mb-0 small">
+                            <dt class="col-sm-5 text-secondary">Tên đăng nhập:</dt>
+                            <dd class="col-sm-7 fw-bold font-monospace text-primary" id="drawerAccUser">gv_nguyenvana</dd>
+
+                            <dt class="col-sm-5 text-secondary">Quyền hạn:</dt>
+                            <dd class="col-sm-7"><span class="badge bg-primary-subtle text-primary border">ROLE_GIANG_VIEN</span></dd>
+
+                            <dt class="col-sm-5 text-secondary">Trạng thái:</dt>
+                            <dd class="col-sm-7" id="drawerAccStatus">
+                                <span class="badge bg-success-subtle text-success border border-success-subtle">Hoạt động</span>
+                            </dd>
+                        </dl>
+                    </div>
+
+                    <div class="d-grid gap-2">
+                        <button type="button" class="btn btn-sm btn-outline-warning py-2 fw-semibold" id="btnDrawerResetPass">
+                            <i class="bi bi-key-fill me-1"></i> Đặt lại mật khẩu về mặc định (123456)
+                        </button>
+                        <button type="button" class="btn btn-sm btn-outline-secondary py-2 fw-semibold" id="btnDrawerToggleStatus">
+                            <i class="bi bi-arrow-repeat me-1"></i> Bật / Tắt trạng thái tài khoản
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="offcanvas-footer border-top p-3 bg-light d-flex justify-content-between align-items-center">
+            <button type="button" class="btn btn-sm btn-outline-danger" id="btnDrawerDelete">
+                <i class="bi bi-trash"></i> Xóa cán bộ này
+            </button>
+            <div class="d-flex gap-2">
+                <button type="button" class="btn btn-sm btn-secondary" data-bs-dismiss="offcanvas">Đóng</button>
+                <button type="button" class="btn btn-sm btn-primary" id="btnDrawerEdit">
+                    <i class="bi bi-pencil-square"></i> Chỉnh sửa
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- =======================================================
+         SINGLE MODAL: THÊM / CẬP NHẬT GIẢNG VIÊN (DÙNG CHUNG)
+         ======================================================= -->
+    <div class="modal fade" id="modalGiangVienForm" tabindex="-1" aria-hidden="true">
+        <div class="modal-dialog modal-dialog-centered">
+            <div class="modal-content border shadow-sm" style="border-radius: var(--radius-sm);">
+                <form id="formGiangVien" method="post" th:action="@{/admin/giang-vien/create}">
+                    <input type="hidden" id="formGiangVienId" name="giangVienId" value="">
+
+                    <div class="modal-header py-2 px-3 border-bottom bg-light">
+                        <h5 class="modal-title fs-6 fw-bold text-dark d-flex align-items-center gap-2" id="modalFormTitle">
+                            <i class="bi bi-person-plus text-primary"></i>
+                            <span>Thêm Giảng Viên Mới</span>
+                        </h5>
+                        <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+                    </div>
+
+                    <div class="modal-body p-3">
+                        <!-- Thông báo tự cấp tài khoản (chỉ hiện khi thêm mới) -->
+                        <div class="alert alert-info py-2 px-3 small rounded-2 mb-3 border-info-subtle" id="formAccountAlert" style="font-size: 0.78rem;">
+                            <i class="bi bi-shield-lock-fill me-1 text-primary"></i>
+                            Tài khoản hệ thống (ROLE_GIANG_VIEN) sẽ được tự động kích hoạt kèm theo cán bộ này.
+                        </div>
+
+                        <!-- Mã Giảng viên -->
+                        <div class="mb-3">
+                            <label class="form-label small fw-semibold text-secondary mb-1">Mã Giảng Viên <span class="text-danger">*</span></label>
+                            <input type="text" id="inputMaGiangVien" name="maGiangVien" class="form-control form-control-sm font-monospace text-uppercase" placeholder="Ví dụ: GV003, CNTT_GV01" required maxlength="20">
+                            <small class="text-muted" style="font-size: 0.7rem;" id="hintMaGv">Mã giảng viên là duy nhất trong toàn hệ thống.</small>
+                        </div>
+
+                        <!-- Họ và Tên -->
+                        <div class="mb-3">
+                            <label class="form-label small fw-semibold text-secondary mb-1">Họ và Tên <span class="text-danger">*</span></label>
+                            <input type="text" id="inputHoTen" name="hoTen" class="form-control form-control-sm" placeholder="Ví dụ: Nguyễn Văn An" required maxlength="100">
+                        </div>
+
+                        <!-- Học vị & Khoa / Bộ môn -->
+                        <div class="row g-2 mb-3">
+                            <div class="col-sm-5">
+                                <label class="form-label small fw-semibold text-secondary mb-1">Học Vị <span class="text-danger">*</span></label>
+                                <select id="inputHocVi" name="hocVi" class="form-select form-select-sm" required>
+                                    <option th:each="hv : ${hocViList}" th:value="${hv}" th:text="${hv}">Tiến sĩ</option>
+                                </select>
+                            </div>
+                            <div class="col-sm-7">
+                                <label class="form-label small fw-semibold text-secondary mb-1">Khoa / Bộ Môn <span class="text-danger">*</span></label>
+                                <select id="inputKhoaId" name="khoaBoMonId" class="form-select form-select-sm" required>
+                                    <option value="">-- Chọn Khoa / Bộ môn --</option>
+                                    <option th:each="k : ${khoaList}" th:value="${k.khoaBoMonId}" th:text="${k.tenKhoa} + ' (' + ${k.maKhoa} + ')'">Khoa CNTT</option>
+                                </select>
+                            </div>
+                        </div>
+
+                        <!-- Email & SĐT -->
+                        <div class="row g-2 mb-3">
+                            <div class="col-sm-7">
+                                <label class="form-label small fw-semibold text-secondary mb-1">Email <span class="text-danger">*</span></label>
+                                <input type="email" id="inputEmail" name="email" class="form-control form-control-sm" placeholder="email@university.edu.vn" required maxlength="100">
+                            </div>
+                            <div class="col-sm-5">
+                                <label class="form-label small fw-semibold text-secondary mb-1">Số Điện Thoại</label>
+                                <input type="text" id="inputSoDienThoai" name="soDienThoai" class="form-control form-control-sm" placeholder="0912..." maxlength="20">
+                            </div>
+                        </div>
+
+                        <!-- Khu vực Tài khoản (ẩn khi sửa) -->
+                        <div id="formAccountFields">
+                            <hr class="my-3 text-secondary-emphasis">
+                            <div class="row g-2 mb-2">
+                                <div class="col-sm-6">
+                                    <label class="form-label small fw-semibold text-secondary mb-1">Tên Đăng Nhập</label>
+                                    <input type="text" id="inputTenDangNhap" name="tenDangNhap" class="form-control form-control-sm font-monospace" placeholder="Mặc định: mã GV">
+                                    <small class="text-muted" style="font-size: 0.68rem;">Để trống sẽ dùng mã GV viết thường.</small>
+                                </div>
+                                <div class="col-sm-6">
+                                    <label class="form-label small fw-semibold text-secondary mb-1">Mật Khẩu Khởi Tạo</label>
+                                    <input type="text" id="inputMatKhau" name="matKhau" class="form-control form-control-sm font-monospace" placeholder="Mặc định: 123456">
+                                    <small class="text-muted" style="font-size: 0.68rem;">Mặc định khởi tạo là: 123456</small>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="modal-footer py-2 px-3 bg-light border-top">
+                        <button type="button" class="btn-enterprise-secondary" data-bs-dismiss="modal">Hủy bỏ</button>
+                        <button type="submit" class="btn-enterprise-primary" id="btnSubmitForm">
+                            <i class="bi bi-check-lg"></i> <span id="btnSubmitText">Thêm Giảng viên</span>
+                        </button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <!-- =======================================================
+         MODAL: NHẬP TỪ CSV / EXCEL
+         ======================================================= -->
+    <div class="modal fade" id="modalImportCsv" tabindex="-1" aria-hidden="true">
+        <div class="modal-dialog modal-dialog-centered">
+            <div class="modal-content border shadow-sm" style="border-radius: var(--radius-sm);">
+                <form th:action="@{/admin/giang-vien/import-csv}" method="post" enctype="multipart/form-data">
+                    <div class="modal-header py-2 px-3 border-bottom bg-light">
+                        <h5 class="modal-title fs-6 fw-bold text-dark d-flex align-items-center gap-2">
+                            <i class="bi bi-file-earmark-arrow-up text-primary"></i>
+                            <span>Nhập Giảng Viên Từ File CSV / Excel</span>
+                        </h5>
+                        <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+                    </div>
+                    <div class="modal-body p-3">
+                        <p class="small text-secondary mb-2">
+                            Tải file danh sách cán bộ giảng viên định dạng <code>.csv</code> (chuẩn UTF-8) để nhập hàng loạt và tự động cấp tài khoản.
+                        </p>
+
+                        <!-- Tải file mẫu -->
+                        <div class="mb-3 p-2 bg-light rounded border d-flex align-items-center justify-content-between">
+                            <div class="small">
+                                <i class="bi bi-file-earmark-text text-primary me-1"></i>
+                                <span>Chưa có file mẫu?</span>
+                            </div>
+                            <a th:href="@{/admin/giang-vien/sample-csv}" class="btn btn-sm btn-outline-primary py-1 px-2" style="font-size: 0.75rem;">
+                                <i class="bi bi-download"></i> Tải file mẫu CSV
+                            </a>
+                        </div>
+
+                        <!-- Cấu trúc cột -->
+                        <div class="small text-muted mb-3">
+                            <div class="fw-semibold mb-1 text-dark">Thứ tự các cột trong file CSV:</div>
+                            <div class="p-2 border rounded bg-white font-monospace" style="font-size: 0.72rem;">
+                                Mã GV, Họ và Tên, Học Vị, Mã Khoa, Email, Số điện thoại
+                            </div>
+                        </div>
+
+                        <!-- Chọn file -->
+                        <div class="mb-2">
+                            <label class="form-label small fw-semibold text-secondary mb-1">Chọn file CSV <span class="text-danger">*</span></label>
+                            <input type="file" name="file" class="form-control form-control-sm" accept=".csv" required>
+                        </div>
+                    </div>
+                    <div class="modal-footer py-2 px-3 bg-light border-top">
+                        <button type="button" class="btn-enterprise-secondary" data-bs-dismiss="modal">Hủy</button>
+                        <button type="submit" class="btn-enterprise-primary">
+                            <i class="bi bi-upload"></i> Tiến hành nhập
+                        </button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <!-- =======================================================
+         FLOATING ACTION BAR: THAO TÁC HÀNG LOẠT (BULK ACTIONS)
+         ======================================================= -->
+    <div class="floating-bulk-bar" id="floatingBulkBar">
+        <div class="d-flex align-items-center gap-2">
+            <i class="bi bi-check2-circle text-success fs-5"></i>
+            <span class="bulk-count-badge">Đã chọn: <span id="selectedCountText">0</span></span>
+        </div>
+        <div class="d-flex align-items-center gap-2">
+            <button type="button" class="btn btn-sm btn-light py-1 px-3 fw-semibold text-success" id="btnBulkActivate">
+                <i class="bi bi-check-circle"></i> Kích hoạt TK
+            </button>
+            <button type="button" class="btn btn-sm btn-light py-1 px-3 fw-semibold text-warning" id="btnBulkLock">
+                <i class="bi bi-lock"></i> Khóa TK
+            </button>
+            <button type="button" class="btn btn-sm btn-danger py-1 px-3 fw-semibold" id="btnBulkDelete">
+                <i class="bi bi-trash"></i> Xóa đã chọn
+            </button>
+            <button type="button" class="btn btn-sm btn-outline-light py-1 px-2" id="btnCancelBulk">
+                <i class="bi bi-x-lg"></i> Bỏ chọn
+            </button>
+        </div>
+    </div>
+
+    <!-- =======================================================
+         TOAST CONTAINER: THÔNG BÁO TỨC THÌ (MODERN TOAST)
+         ======================================================= -->
+    <div class="toast-container position-fixed top-0 end-0 p-3" style="z-index: 2000;" id="toastContainer"></div>
+
+    <!-- Bootstrap 5 JS Bundle -->
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+
+    <!-- Client-Side Modern Interactions Script -->
+    <script>
+        (function() {
+            // Palette màu cho Initials Avatar
+            const avatarColors = ['#1d4ed8', '#059669', '#d97706', '#7c3aed', '#db2777', '#0891b2', '#4f46e5', '#ea580c'];
+            function getAvatarColor(name) {
+                if (!name) return avatarColors[0];
+                let hash = 0;
+                for (let i = 0; i < name.length; i++) hash = name.charCodeAt(i) + ((hash << 5) - hash);
+                return avatarColors[Math.abs(hash) % avatarColors.length];
+            }
+
+            // Gán màu ngẫu nhiên hài hòa cho các avatar
+            document.querySelectorAll('.avatar-circle').forEach(el => {
+                const name = el.getAttribute('data-name');
+                if (name) el.style.backgroundColor = getAvatarColor(name);
+            });
+
+            // ============================================
+            // HỆ THỐNG TOAST THÔNG BÁO
+            // ============================================
+            function showToast(message, type = 'success') {
+                const toastId = 'toast_' + Date.now();
+                const iconClass = type === 'success' ? 'bi-check-circle-fill text-success' :
+                                  type === 'danger' || type === 'error' ? 'bi-exclamation-circle-fill text-danger' :
+                                  'bi-info-circle-fill text-primary';
+                const toastHtml = `
+                    <div id="${toastId}" class="toast align-items-center border-0 shadow-lg mb-2" role="alert" aria-live="assertive" aria-atomic="true">
+                        <div class="d-flex p-2 bg-white rounded-2 border">
+                            <div class="toast-body d-flex align-items-center gap-2 py-1 px-2 small text-dark fw-medium">
+                                <i class="bi ${iconClass} fs-5"></i>
+                                <span>${message}</span>
+                            </div>
+                            <button type="button" class="btn-close me-2 m-auto" data-bs-dismiss="toast" aria-label="Close"></button>
+                        </div>
+                    </div>
+                `;
+                const container = document.getElementById('toastContainer');
+                container.insertAdjacentHTML('beforeend', toastHtml);
+                const toastEl = document.getElementById(toastId);
+                const toast = new bootstrap.Toast(toastEl, { delay: 3500 });
+                toast.show();
+                toastEl.addEventListener('hidden.bs.toast', () => toastEl.remove());
+            }
+
+            // ============================================
+            // XỬ LÝ QUICK TOGGLE SWITCH (BẬT/TẮT TÀI KHOẢN)
+            // ============================================
+            document.querySelectorAll('.status-toggle-switch').forEach(sw => {
+                sw.addEventListener('change', async function(e) {
+                    const gvId = this.getAttribute('data-id');
+                    const isChecked = this.checked;
+                    const row = document.getElementById('row_gv_' + gvId);
+                    const label = row ? row.querySelector('.status-label') : null;
+
+                    try {
+                        const response = await fetch(`/admin/giang-vien/api/toggle-status/${gvId}`, {
+                            method: 'POST',
+                            headers: { 'Content-Type': 'application/json' }
+                        });
+                        const data = await response.json();
+                        if (data.success) {
+                            showToast(data.message, 'success');
+                            if (label) {
+                                label.textContent = data.trangThai ? 'Hoạt động' : 'Bị khóa';
+                                label.className = 'status-label small fw-medium ' + (data.trangThai ? 'text-success' : 'text-danger');
+                            }
+                            if (row) row.setAttribute('data-trangthaitk', data.trangThai);
+                        } else {
+                            throw new Error(data.message);
+                        }
+                    } catch (err) {
+                        showToast(err.message || 'Lỗi cập nhật trạng thái', 'danger');
+                        this.checked = !isChecked; // Revert
+                    }
+                });
+            });
+
+            // ============================================
+            // OFFCANVAS DRAWER: CHI TIẾT GIẢNG VIÊN
+            // ============================================
+            const drawerEl = document.getElementById('offcanvasDetailGv');
+            const drawer = new bootstrap.Offcanvas(drawerEl);
+            let currentDrawerGvId = null;
+
+            function openDrawer(row) {
+                if (!row) return;
+                const gvId = row.getAttribute('data-id');
+                currentDrawerGvId = gvId;
+
+                const hoTen = row.getAttribute('data-hoten') || '';
+                const maGv = row.getAttribute('data-magv') || '';
+                const hocVi = row.getAttribute('data-hocvi') || '';
+                const tenKhoa = row.getAttribute('data-tenkhoa') || 'Chưa phân khoa';
+                const email = row.getAttribute('data-email') || '';
+                const sdt = row.getAttribute('data-sdt') || 'Chưa cập nhật';
+                const tenDangNhap = row.getAttribute('data-tendangnhap') || '';
+                const trangThaiTk = row.getAttribute('data-trangthaitk') === 'true';
+
+                const soDeTai = row.getAttribute('data-sodetai') || '0';
+                const soPhanBien = row.getAttribute('data-sophanbien') || '0';
+                const soHoiDong = row.getAttribute('data-sohoidong') || '0';
+                const dsDeTaiStr = row.getAttribute('data-danhsachdetai') || '';
+
+                // Header & Avatar
+                document.getElementById('drawerHoTen').textContent = (hocVi ? hocVi + ' ' : '') + hoTen;
+                document.getElementById('drawerMaGv').textContent = maGv;
+                document.getElementById('drawerHocVi').textContent = hocVi || 'Giảng viên';
+                document.getElementById('drawerKhoa').textContent = tenKhoa;
+                const drawerAvatar = document.getElementById('drawerAvatar');
+                drawerAvatar.textContent = hoTen ? hoTen.substring(0, 1).toUpperCase() : 'G';
+                drawerAvatar.style.backgroundColor = getAvatarColor(hoTen);
+
+                // Stats nhanh
+                document.getElementById('drawerStatHd').textContent = soDeTai;
+                document.getElementById('drawerStatPb').textContent = soPhanBien;
+                document.getElementById('drawerStatHdDong').textContent = soHoiDong;
+
+                // Tab Thông tin cá nhân
+                document.getElementById('drawerInfoMaGv').textContent = maGv;
+                document.getElementById('drawerInfoHoTen').textContent = hoTen;
+                document.getElementById('drawerInfoHocVi').textContent = hocVi;
+                document.getElementById('drawerInfoKhoa').textContent = tenKhoa;
+                document.getElementById('drawerInfoEmail').textContent = email;
+                document.getElementById('drawerInfoSdt').textContent = sdt;
+
+                // Tab Đề tài hướng dẫn
+                const deTaiListEl = document.getElementById('drawerDeTaiList');
+                const noDeTaiMsg = document.getElementById('drawerNoDeTaiMsg');
+                deTaiListEl.innerHTML = '';
+
+                if (dsDeTaiStr && dsDeTaiStr.trim() !== '') {
+                    const deTais = dsDeTaiStr.split(';;;');
+                    noDeTaiMsg.classList.add('d-none');
+                    deTaiListEl.classList.remove('d-none');
+                    deTais.forEach(dt => {
+                        if (dt.trim()) {
+                            const li = document.createElement('li');
+                            li.className = 'list-group-item py-2 px-3 small text-truncate d-flex align-items-center gap-2';
+                            li.innerHTML = '<i class="bi bi-journal-text text-primary"></i> <span>' + dt + '</span>';
+                            deTaiListEl.appendChild(li);
+                        }
+                    });
+                } else {
+                    deTaiListEl.classList.add('d-none');
+                    noDeTaiMsg.classList.remove('d-none');
+                }
+
+                // Tab Tài khoản
+                document.getElementById('drawerAccUser').textContent = tenDangNhap;
+                const statusBadge = document.getElementById('drawerAccStatus');
+                statusBadge.innerHTML = trangThaiTk 
+                    ? '<span class="badge bg-success-subtle text-success border border-success-subtle">Hoạt động</span>'
+                    : '<span class="badge bg-danger-subtle text-danger border border-danger-subtle">Bị khóa</span>';
+
+                drawer.show();
+            }
+
+            document.querySelectorAll('.btn-open-drawer').forEach(btn => {
+                btn.addEventListener('click', function(e) {
+                    e.stopPropagation();
+                    const row = this.closest('.lecturer-row');
+                    openDrawer(row);
+                });
+            });
+
+            // Nút Reset Mật Khẩu từ Drawer
+            document.getElementById('btnDrawerResetPass')?.addEventListener('click', async function() {
+                if (!currentDrawerGvId) return;
+                if (!confirm('Bạn có chắc chắn muốn đặt lại mật khẩu cho giảng viên này về mặc định (123456)?')) return;
+                try {
+                    const res = await fetch(`/admin/giang-vien/api/reset-password/${currentDrawerGvId}`, { method: 'POST' });
+                    const data = await res.json();
+                    if (data.success) showToast(data.message, 'success');
+                    else showToast(data.message, 'danger');
+                } catch (e) {
+                    showToast('Lỗi đặt lại mật khẩu: ' + e.message, 'danger');
+                }
+            });
+
+            // Nút Bật/Tắt Tài Khoản từ Drawer
+            document.getElementById('btnDrawerToggleStatus')?.addEventListener('click', async function() {
+                if (!currentDrawerGvId) return;
+                const row = document.getElementById('row_gv_' + currentDrawerGvId);
+                const sw = row ? row.querySelector('.status-toggle-switch') : null;
+                if (sw) {
+                    sw.click();
+                    setTimeout(() => {
+                        const newStatus = row.getAttribute('data-trangthaitk') === 'true';
+                        document.getElementById('drawerAccStatus').innerHTML = newStatus 
+                            ? '<span class="badge bg-success-subtle text-success border border-success-subtle">Hoạt động</span>'
+                            : '<span class="badge bg-danger-subtle text-danger border border-danger-subtle">Bị khóa</span>';
+                    }, 400);
+                }
+            });
+
+            // Nút Sửa từ Drawer
+            document.getElementById('btnDrawerEdit')?.addEventListener('click', function() {
+                drawer.hide();
+                if (currentDrawerGvId) {
+                    const row = document.getElementById('row_gv_' + currentDrawerGvId);
+                    if (row) openEditModal(row);
+                }
+            });
+
+            // Nút Xóa từ Drawer
+            document.getElementById('btnDrawerDelete')?.addEventListener('click', function() {
+                if (currentDrawerGvId) {
+                    const row = document.getElementById('row_gv_' + currentDrawerGvId);
+                    if (row) handleDelete(row);
+                }
+            });
+
+            // ============================================
+            // SINGLE MODAL THÊM / SỬA GIẢNG VIÊN
+            // ============================================
+            const formModalEl = document.getElementById('modalGiangVienForm');
+            const formModal = new bootstrap.Modal(formModalEl);
+            const form = document.getElementById('formGiangVien');
+
+            function openCreateModal() {
+                form.reset();
+                document.getElementById('formGiangVienId').value = '';
+                document.getElementById('modalFormTitle').innerHTML = '<i class="bi bi-person-plus text-primary"></i> <span>Thêm Giảng Viên Mới</span>';
+                document.getElementById('btnSubmitText').textContent = 'Thêm Giảng viên';
+                document.getElementById('formAccountAlert').classList.remove('d-none');
+                document.getElementById('formAccountFields').classList.remove('d-none');
+                document.getElementById('inputMaGiangVien').removeAttribute('readonly');
+                document.getElementById('inputMaGiangVien').classList.remove('bg-light');
+                document.getElementById('hintMaGv').textContent = 'Mã giảng viên là duy nhất trong toàn hệ thống.';
+                form.action = '/admin/giang-vien/create';
+                formModal.show();
+            }
+
+            function openEditModal(row) {
+                form.reset();
+                const gvId = row.getAttribute('data-id');
+                const maGv = row.getAttribute('data-magv') || '';
+                const hoTen = row.getAttribute('data-hoten') || '';
+                const hocVi = row.getAttribute('data-hocvi') || '';
+                const khoaId = row.getAttribute('data-khoaid') || '';
+                const email = row.getAttribute('data-email') || '';
+                const sdt = row.getAttribute('data-sdt') || '';
+
+                document.getElementById('formGiangVienId').value = gvId;
+                document.getElementById('inputMaGiangVien').value = maGv;
+                document.getElementById('inputMaGiangVien').setAttribute('readonly', 'true');
+                document.getElementById('inputMaGiangVien').classList.add('bg-light');
+                document.getElementById('hintMaGv').textContent = 'Mã giảng viên là định danh không thể thay đổi.';
+
+                document.getElementById('inputHoTen').value = hoTen;
+                document.getElementById('inputHocVi').value = hocVi;
+                document.getElementById('inputKhoaId').value = khoaId;
+                document.getElementById('inputEmail').value = email;
+                document.getElementById('inputSoDienThoai').value = sdt;
+
+                document.getElementById('modalFormTitle').innerHTML = '<i class="bi bi-pencil-square text-primary"></i> <span>Chỉnh Sửa Giảng Viên: ' + hoTen + '</span>';
+                document.getElementById('btnSubmitText').textContent = 'Lưu thay đổi';
+                document.getElementById('formAccountAlert').classList.add('d-none');
+                document.getElementById('formAccountFields').classList.add('d-none');
+                form.action = '/admin/giang-vien/update/' + gvId;
+                formModal.show();
+            }
+
+            document.getElementById('btnOpenCreateModal')?.addEventListener('click', openCreateModal);
+
+            document.querySelectorAll('.btn-open-edit').forEach(btn => {
+                btn.addEventListener('click', function(e) {
+                    e.stopPropagation();
+                    const row = this.closest('.lecturer-row');
+                    openEditModal(row);
+                });
+            });
+
+            // ============================================
+            // ĐẶT LẠI MẬT KHẨU & XÓA GIẢNG VIÊN
+            // ============================================
+            document.querySelectorAll('.btn-action-reset-pass').forEach(btn => {
+                btn.addEventListener('click', async function(e) {
+                    e.stopPropagation();
+                    const row = this.closest('.lecturer-row');
+                    const gvId = row.getAttribute('data-id');
+                    const hoTen = row.getAttribute('data-hoten');
+                    if (!confirm(`Bạn có chắc chắn muốn đặt lại mật khẩu cho giảng viên "${hoTen}" về mặc định (123456)?`)) return;
+
+                    try {
+                        const res = await fetch(`/admin/giang-vien/api/reset-password/${gvId}`, { method: 'POST' });
+                        const data = await res.json();
+                        if (data.success) showToast(data.message, 'success');
+                        else showToast(data.message, 'danger');
+                    } catch (err) {
+                        showToast('Lỗi: ' + err.message, 'danger');
+                    }
+                });
+            });
+
+            function handleDelete(row) {
+                const gvId = row.getAttribute('data-id');
+                const hoTen = row.getAttribute('data-hoten');
+                const soDeTai = parseInt(row.getAttribute('data-sodetai') || '0', 10);
+                const soPhanBien = parseInt(row.getAttribute('data-sophanbien') || '0', 10);
+                const soHoiDong = parseInt(row.getAttribute('data-sohoidong') || '0', 10);
+
+                if (soDeTai > 0 || soPhanBien > 0 || soHoiDong > 0) {
+                    alert(`Không thể xóa giảng viên "${hoTen}" vì đang phụ trách nhiệm vụ: ${soDeTai} đề tài hướng dẫn, ${soPhanBien} đồ án phản biện, ${soHoiDong} hội đồng!`);
+                    return;
+                }
+
+                if (!confirm(`Bạn có chắc chắn muốn xóa giảng viên "${hoTen}" và tài khoản liên kết vĩnh viễn?`)) return;
+
+                // Gửi form xóa
+                const delForm = document.createElement('form');
+                delForm.method = 'POST';
+                delForm.action = `/admin/giang-vien/delete/${gvId}`;
+                document.body.appendChild(delForm);
+                delForm.submit();
+            }
+
+            document.querySelectorAll('.btn-action-delete').forEach(btn => {
+                btn.addEventListener('click', function(e) {
+                    e.stopPropagation();
+                    const row = this.closest('.lecturer-row');
+                    handleDelete(row);
+                });
+            });
+
+            // ============================================
+            // THAO TÁC HÀNG LOẠT (BULK ACTIONS)
+            // ============================================
+            const checkAll = document.getElementById('checkAll');
+            const rowCheckboxes = document.querySelectorAll('.row-checkbox');
+            const bulkBar = document.getElementById('floatingBulkBar');
+            const selectedCountText = document.getElementById('selectedCountText');
+
+            function getSelectedIds() {
+                const ids = [];
+                document.querySelectorAll('.row-checkbox:checked').forEach(cb => ids.push(parseInt(cb.value, 10)));
+                return ids;
+            }
+
+            function updateBulkBar() {
+                const count = getSelectedIds().length;
+                selectedCountText.textContent = count;
+                if (count > 0) {
+                    bulkBar.classList.add('active');
+                } else {
+                    bulkBar.classList.remove('active');
+                }
+            }
+
+            checkAll?.addEventListener('change', function() {
+                rowCheckboxes.forEach(cb => cb.checked = this.checked);
+                updateBulkBar();
+            });
+
+            rowCheckboxes.forEach(cb => {
+                cb.addEventListener('change', function() {
+                    if (!this.checked && checkAll) checkAll.checked = false;
+                    updateBulkBar();
+                });
+            });
+
+            document.getElementById('btnCancelBulk')?.addEventListener('click', function() {
+                rowCheckboxes.forEach(cb => cb.checked = false);
+                if (checkAll) checkAll.checked = false;
+                updateBulkBar();
+            });
+
+            // Kích hoạt hàng loạt
+            document.getElementById('btnBulkActivate')?.addEventListener('click', async function() {
+                const ids = getSelectedIds();
+                if (ids.length === 0) return;
+                try {
+                    const res = await fetch('/admin/giang-vien/api/bulk-status', {
+                        method: 'POST',
+                        headers: { 'Content-Type': 'application/json' },
+                        body: JSON.stringify({ ids: ids, status: true })
+                    });
+                    const data = await res.json();
+                    if (data.success) {
+                        showToast(data.message, 'success');
+                        setTimeout(() => location.reload(), 800);
+                    } else showToast(data.message, 'danger');
+                } catch (e) {
+                    showToast('Lỗi: ' + e.message, 'danger');
+                }
+            });
+
+            // Khóa hàng loạt
+            document.getElementById('btnBulkLock')?.addEventListener('click', async function() {
+                const ids = getSelectedIds();
+                if (ids.length === 0) return;
+                try {
+                    const res = await fetch('/admin/giang-vien/api/bulk-status', {
+                        method: 'POST',
+                        headers: { 'Content-Type': 'application/json' },
+                        body: JSON.stringify({ ids: ids, status: false })
+                    });
+                    const data = await res.json();
+                    if (data.success) {
+                        showToast(data.message, 'success');
+                        setTimeout(() => location.reload(), 800);
+                    } else showToast(data.message, 'danger');
+                } catch (e) {
+                    showToast('Lỗi: ' + e.message, 'danger');
+                }
+            });
+
+            // Xóa hàng loạt
+            document.getElementById('btnBulkDelete')?.addEventListener('click', async function() {
+                const ids = getSelectedIds();
+                if (ids.length === 0) return;
+                if (!confirm(`Bạn có chắc chắn muốn xóa ${ids.length} giảng viên đã chọn? (Những cán bộ đang hướng dẫn đề tài, phản biện hoặc thuộc hội đồng sẽ tự động được bỏ qua để bảo vệ dữ liệu).`)) return;
+
+                try {
+                    const res = await fetch('/admin/giang-vien/api/bulk-delete', {
+                        method: 'POST',
+                        headers: { 'Content-Type': 'application/json' },
+                        body: JSON.stringify({ ids: ids })
+                    });
+                    const data = await res.json();
+                    if (data.success) {
+                        showToast(data.message, 'success');
+                        setTimeout(() => location.reload(), 1000);
+                    } else showToast(data.message, 'danger');
+                } catch (e) {
+                    showToast('Lỗi: ' + e.message, 'danger');
+                }
+            });
+        })();
+    </script>
+</body>
+</html>

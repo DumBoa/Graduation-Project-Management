@@ -1,0 +1,115 @@
+<!DOCTYPE html>
+<html lang="vi" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Kết Quả & Điểm | Sinh Viên</title>
+    <!-- Bootstrap 5 CSS -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+    <!-- Bootstrap Icons -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" rel="stylesheet">
+    <!-- Custom Enterprise Utility Design System Style -->
+    <link rel="stylesheet" th:href="@{/css/style.css}">
+</head>
+<body>
+
+    <!-- Top Navigation Header -->
+    <div th:replace="~{layout/header :: header}"></div>
+
+    <!-- Main Workspace Container -->
+    <main class="app-container">
+
+        <!-- Screen Header Bar -->
+        <div class="screen-header-bar">
+            <div>
+                <h1 class="screen-title">Kết Quả & Điểm Khóa Luận Tốt Nghiệp</h1>
+                <p class="screen-desc">Tra cứu điểm đánh giá phản biện, điểm bảo vệ trước hội đồng và kết luận xếp loại chính thức</p>
+            </div>
+        </div>
+
+        <!-- Trường hợp 1: Chưa có kết quả -->
+        <div th:if="${ketQua == null}" class="card border border-warning-subtle p-5 text-center my-4 bg-light" style="border-radius: var(--radius-sm);">
+            <i class="bi bi-clock-history text-secondary fs-1 mb-2"></i>
+            <h4 class="fs-6 fw-bold text-dark">Chưa có kết quả bảo vệ chính thức</h4>
+            <p class="small text-secondary mb-0">Hội đồng đang trong quá trình chấm điểm hoặc bạn chưa tham gia bảo vệ khóa luận.</p>
+        </div>
+
+        <!-- Trường hợp 2: Đã có kết quả bảo vệ -->
+        <div th:if="${ketQua != null}">
+            <!-- Summary Banner -->
+            <div class="card border border-primary-subtle shadow-sm mb-4" style="border-radius: var(--radius-sm); background: linear-gradient(135deg, #f0fdf4 0%, #ffffff 100%);">
+                <div class="card-body p-4 text-center">
+                    <span class="badge bg-success-subtle text-success border border-success-subtle px-3 py-1 mb-2 fw-semibold fs-7">
+                        <i class="bi bi-award-fill me-1"></i> XẾP LOẠI TỐT NGHIỆP: <span th:text="${ketQua.xepLoai}">XUẤT SẮC</span>
+                    </span>
+                    <h2 class="fs-4 fw-bold text-dark mb-1" th:text="${ketQua.tenDeTai}">Tên đề tài</h2>
+                    <p class="text-secondary small mb-3">Mã đề tài: <span class="font-monospace fw-bold text-primary" th:text="${ketQua.maDeTai}">DT001</span></p>
+
+                    <div class="row g-3 justify-content-center mt-2">
+                        <div class="col-sm-3">
+                            <div class="p-3 bg-white border rounded-2">
+                                <span class="text-secondary small d-block">Điểm Phản Biện</span>
+                                <strong class="fs-4 font-monospace text-primary" th:text="${ketQua.diemPhanBien != null ? ketQua.diemPhanBien : 'N/A'}">8.5</strong>
+                            </div>
+                        </div>
+                        <div class="col-sm-3">
+                            <div class="p-3 bg-white border rounded-2">
+                                <span class="text-secondary small d-block">Điểm Hội Đồng</span>
+                                <strong class="fs-4 font-monospace text-success" th:text="${ketQua.diem}">9.0</strong>
+                            </div>
+                        </div>
+                        <div class="col-sm-3">
+                            <div class="p-3 bg-white border rounded-2">
+                                <span class="text-secondary small d-block">Kết Luận Chung</span>
+                                <strong th:if="${ketQua.ketQua == 'DAT'}" class="fs-4 text-success">ĐẠT</strong>
+                                <strong th:unless="${ketQua.ketQua == 'DAT'}" class="fs-4 text-danger">KHÔNG ĐẠT</strong>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Detail Information Card -->
+            <div class="enterprise-card">
+                <div class="enterprise-card-header">
+                    <h2 class="enterprise-card-title">
+                        <i class="bi bi-file-earmark-text text-primary"></i>
+                        <span>Chi Tiết Đánh Giá Từ Hội Đồng</span>
+                    </h2>
+                </div>
+                <div class="card-body p-4 small">
+                    <dl class="row mb-0">
+                        <dt class="col-sm-3 text-secondary">Sinh viên thực hiện:</dt>
+                        <dd class="col-sm-9 fw-semibold text-dark" th:text="${ketQua.tenSinhVien} + ' (' + ${ketQua.maSinhVien} + ' - ' + ${ketQua.lopSinhVien} + ')'">Lê Quang C</dd>
+
+                        <dt class="col-sm-3 text-secondary">Cán bộ hướng dẫn:</dt>
+                        <dd class="col-sm-9 text-dark" th:text="${ketQua.gvHuongDan}">TS. Nguyễn Văn A</dd>
+
+                        <dt class="col-sm-3 text-secondary">Hội đồng chấm:</dt>
+                        <dd class="col-sm-9 text-dark" th:text="${ketQua.tenHoiDong}">Hội đồng CNTT 01</dd>
+
+                        <dt class="col-sm-3 text-secondary">Thời gian bảo vệ:</dt>
+                        <dd class="col-sm-9 text-dark" th:text="${ketQua.thoiGianBaoVe != null ? #temporals.format(ketQua.thoiGianBaoVe, 'HH:mm dd/MM/yyyy') : 'N/A'}">26/09/2026</dd>
+
+                        <dt class="col-sm-3 text-secondary border-top pt-2">Nhận xét của Hội đồng:</dt>
+                        <dd class="col-sm-9 text-dark border-top pt-2" th:text="${ketQua.nhanXet != null and ketQua.nhanXet != '' ? ketQua.nhanXet : 'Hội đồng công nhận đề tài hoàn thành tốt các mục tiêu đề ra.'}">
+                            Đề tài hoàn thành tốt.
+                        </dd>
+
+                        <dt class="col-sm-3 text-secondary pt-2" th:if="${ketQua.fileKetQua != null and ketQua.fileKetQua != ''}">Biên bản kết quả:</dt>
+                        <dd class="col-sm-9 pt-2" th:if="${ketQua.fileKetQua != null and ketQua.fileKetQua != ''}">
+                            <a th:href="${ketQua.fileKetQua}" target="_blank" class="text-primary text-decoration-none fw-medium">
+                                <i class="bi bi-link-45deg"></i> Xem biên bản đánh giá của hội đồng
+                            </a>
+                        </dd>
+                    </dl>
+                </div>
+            </div>
+        </div>
+
+    </main>
+
+    <!-- Bootstrap 5 JS Bundle -->
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+</body>
+</html>

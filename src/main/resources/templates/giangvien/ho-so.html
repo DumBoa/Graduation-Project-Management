@@ -1,0 +1,208 @@
+<!DOCTYPE html>
+<html lang="vi" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Duyệt Hồ Sơ Đồ Án | Cán Bộ Giảng Viên</title>
+    <!-- Bootstrap 5 CSS -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+    <!-- Bootstrap Icons -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" rel="stylesheet">
+    <!-- Custom Enterprise Utility Design System Style -->
+    <link rel="stylesheet" th:href="@{/css/style.css}">
+</head>
+<body>
+
+    <!-- Top Navigation Header -->
+    <div th:replace="~{layout/header :: header}"></div>
+
+    <!-- Main Workspace Container -->
+    <main class="app-container">
+
+        <!-- Screen Header Bar -->
+        <div class="screen-header-bar">
+            <div>
+                <h1 class="screen-title">Duyệt Hồ Sơ & Báo Cáo Đồ Án</h1>
+                <p class="screen-desc">Xem xét tiến độ báo cáo của sinh viên, phê duyệt hồ sơ đủ điều kiện phản biện hoặc gửi phản hồi chỉnh sửa</p>
+            </div>
+        </div>
+
+        <!-- Flash Messages -->
+        <div th:if="${successMessage}" class="alert alert-success d-flex align-items-center gap-2 py-2 px-3 small rounded-2 mb-3 border-success-subtle" role="alert">
+            <i class="bi bi-check-circle-fill flex-shrink-0 text-success"></i>
+            <span th:text="${successMessage}">Thao tác thành công!</span>
+        </div>
+
+        <div th:if="${errorMessage}" class="alert alert-danger d-flex align-items-center gap-2 py-2 px-3 small rounded-2 mb-3 border-danger-subtle" role="alert">
+            <i class="bi bi-exclamation-circle-fill flex-shrink-0 text-danger"></i>
+            <span th:text="${errorMessage}">Đã xảy ra lỗi!</span>
+        </div>
+
+        <!-- Enterprise Card: Danh Sách Hồ Sơ Đồ Án -->
+        <div class="enterprise-card">
+            <div class="enterprise-card-header d-flex flex-wrap align-items-center justify-content-between gap-2">
+                <div class="d-flex align-items-center gap-2">
+                    <h2 class="enterprise-card-title mb-0">
+                        <i class="bi bi-file-earmark-check-fill text-primary"></i>
+                        <span>Hồ Sơ Sinh Viên Thuộc Đề Tài Bạn Hướng Dẫn (GVHD)</span>
+                    </h2>
+                    <span class="badge bg-primary-subtle text-primary border border-primary-subtle" style="font-size: 0.75rem;">Vai trò GVHD</span>
+                </div>
+                <span class="badge bg-light text-secondary border fw-medium" style="font-size: 0.75rem;" th:text="${#lists.size(hoSoList)} + ' hồ sơ cần phụ trách'">0 hồ sơ</span>
+            </div>
+
+            <!-- Data Table -->
+            <div class="data-table-wrapper">
+                <table class="enterprise-table">
+                    <thead>
+                        <tr>
+                            <th style="width: 50px; text-align: center;">STT</th>
+                            <th style="min-width: 170px;">Sinh Viên Thực Hiện</th>
+                            <th style="min-width: 250px;">Đề Tài Đăng Ký</th>
+                            <th style="width: 120px; text-align: center;">Loại</th>
+                            <th style="min-width: 200px;">Tài Liệu / Link Drive</th>
+                            <th style="width: 140px; text-align: center;">Trạng Thái</th>
+                            <th style="width: 170px; text-align: right;">Thao Tác</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr th:each="hs, iter : ${hoSoList}">
+                            <td style="text-align: center;" class="text-muted" th:text="${iter.count}">1</td>
+                            <td>
+                                <div class="fw-semibold text-dark" th:text="${hs.tenSinhVien}">Lê Quang C</div>
+                                <small class="text-muted font-monospace" style="font-size: 0.72rem;" th:text="'MSSV: ' + ${hs.maSinhVien} + ' (' + ${hs.lopSinhVien} + ')'">MSSV: 20210001</small>
+                            </td>
+                            <td>
+                                <div class="fw-medium text-dark mb-1" th:text="${hs.tenDeTai}">Tên đề tài</div>
+                                <div class="d-flex align-items-center gap-1 flex-wrap">
+                                    <span class="badge bg-light text-primary border font-monospace" style="font-size: 0.7rem;" th:text="${hs.maDeTai}">DT001</span>
+                                    <span th:if="${hs.tenGiangVienHuongDan != null}" class="badge bg-light text-muted border fw-normal" style="font-size: 0.68rem;" th:text="'GVHD: ' + ${hs.tenGiangVienHuongDan}">GVHD: TS. Nguyễn Văn A</span>
+                                </div>
+                            </td>
+                            <td style="text-align: center;">
+                                <span class="badge bg-light text-secondary border fw-medium" th:text="${hs.loai == 'KHOA_LUAN' ? 'Khóa luận' : 'Đồ án'}">Đồ án</span>
+                            </td>
+                            <td>
+                                <div th:if="${hs.filePath != null and hs.filePath != ''}">
+                                    <a th:href="${hs.filePath}" target="_blank"
+                                       class="btn btn-sm btn-outline-primary py-1 px-2 d-inline-flex align-items-center gap-1 text-decoration-none fw-semibold mb-1"
+                                       style="font-size: 0.75rem; border-radius: 6px;"
+                                       title="Bấm để mở tài liệu hoặc Google Drive của sinh viên">
+                                        <i class="bi bi-box-arrow-up-right text-primary"></i>
+                                        <span>Mở link bài nộp / Drive</span>
+                                    </a>
+                                    <div class="text-truncate text-muted small" style="max-width: 220px; font-size: 0.7rem;" th:text="${hs.filePath}" th:title="${hs.filePath}">https://drive.google.com/...</div>
+                                    <div class="small text-muted" style="font-size: 0.68rem;" th:text="'Nộp lúc: ' + ${#temporals.format(hs.ngayNop, 'dd/MM/yyyy HH:mm')}">26/09/2026</div>
+                                </div>
+                                <div th:unless="${hs.filePath != null and hs.filePath != ''}" class="small text-muted fst-italic">
+                                    <i class="bi bi-slash-circle me-1"></i> Chưa đính kèm file
+                                </div>
+                            </td>
+                            <td style="text-align: center;">
+                                <span th:if="${hs.trangThai == 'DA_DUYET'}" class="status-pill status-approved" title="Đã duyệt hồ sơ">
+                                    <i class="bi bi-check-circle-fill me-1"></i> Đã duyệt
+                                </span>
+                                <span th:if="${hs.trangThai == 'CHO_DUYET'}" class="status-pill status-pending" title="Chờ GVHD phê duyệt">
+                                    <i class="bi bi-hourglass-split me-1"></i> Chờ duyệt
+                                </span>
+                                <span th:if="${hs.trangThai == 'YEU_CAU_CHINH_SUA'}" class="status-pill status-danger" title="Yêu cầu sinh viên sửa">
+                                    <i class="bi bi-exclamation-triangle me-1"></i> Yêu cầu sửa
+                                </span>
+                            </td>
+                            <td style="text-align: right;">
+                                <div class="d-inline-flex gap-1">
+                                    <!-- Nút Duyệt Hồ Sơ (UC6.4) -->
+                                    <button type="button" class="btn btn-sm btn-outline-success py-0 px-2" style="font-size: 0.75rem;"
+                                            title="Phê duyệt hồ sơ này"
+                                            data-bs-toggle="modal" th:data-bs-target="'#modalDuyetHoSo_' + ${hs.hoSoId}">
+                                        <i class="bi bi-check-lg"></i> Duyệt
+                                    </button>
+
+                                    <!-- Nút Yêu Cầu Sửa (UC6.5) -->
+                                    <button type="button" class="btn btn-sm btn-outline-warning py-0 px-2" style="font-size: 0.75rem;"
+                                            title="Yêu cầu sinh viên chỉnh sửa"
+                                            data-bs-toggle="modal" th:data-bs-target="'#modalYeuCauSua_' + ${hs.hoSoId}">
+                                        <i class="bi bi-pencil"></i> Sửa
+                                    </button>
+                                </div>
+
+                                <!-- Modal Duyệt Hồ Sơ (UC6.4) -->
+                                <div class="modal fade" th:id="'modalDuyetHoSo_' + ${hs.hoSoId}" tabindex="-1" aria-hidden="true" style="text-align: left;">
+                                    <div class="modal-dialog modal-dialog-centered">
+                                        <div class="modal-content border" style="border-radius: var(--radius-sm);">
+                                            <form th:action="@{'/giang-vien/ho-so/duyet/' + ${hs.hoSoId}}" method="post">
+                                                <div class="modal-header py-2 px-3 border-bottom">
+                                                    <h5 class="modal-title fs-6 fw-bold text-success">
+                                                        <i class="bi bi-check-circle-fill me-1"></i> Duyệt Hồ Sơ Đồ Án Tốt Nghiệp
+                                                    </h5>
+                                                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+                                                </div>
+                                                <div class="modal-body p-3">
+                                                    <p class="small text-secondary mb-2">
+                                                        Xác nhận phê duyệt hồ sơ đồ án của sinh viên <strong class="text-dark" th:text="${hs.tenSinhVien}">Lê Quang C</strong> để đủ điều kiện chuyển sang phân công giảng viên phản biện.
+                                                    </p>
+                                                    <div class="mb-2">
+                                                        <label class="form-label small fw-semibold text-secondary mb-1">Nhận xét / Ghi chú phê duyệt</label>
+                                                        <textarea name="ghiChu" rows="3" class="form-control form-control-sm" placeholder="Ví dụ: Báo cáo đạt yêu cầu tiến độ, đồng ý cho bảo vệ..."></textarea>
+                                                    </div>
+                                                </div>
+                                                <div class="modal-footer py-2 px-3 bg-light border-top">
+                                                    <button type="button" class="btn-enterprise-secondary" data-bs-dismiss="modal">Đóng</button>
+                                                    <button type="submit" class="btn btn-sm btn-success py-1 px-3 fw-semibold">Phê duyệt hồ sơ</button>
+                                                </div>
+                                            </form>
+                                        </div>
+                                    </div>
+                                </div>
+
+                                <!-- Modal Yêu Cầu Chỉnh Sửa (UC6.5) -->
+                                <div class="modal fade" th:id="'modalYeuCauSua_' + ${hs.hoSoId}" tabindex="-1" aria-hidden="true" style="text-align: left;">
+                                    <div class="modal-dialog modal-dialog-centered">
+                                        <div class="modal-content border" style="border-radius: var(--radius-sm);">
+                                            <form th:action="@{'/giang-vien/ho-so/yeu-cau-sua/' + ${hs.hoSoId}}" method="post">
+                                                <div class="modal-header py-2 px-3 border-bottom">
+                                                    <h5 class="modal-title fs-6 fw-bold text-warning-emphasis">
+                                                        <i class="bi bi-pencil-square me-1"></i> Yêu Cầu Chỉnh Sửa Hồ Sơ
+                                                    </h5>
+                                                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+                                                </div>
+                                                <div class="modal-body p-3">
+                                                    <p class="small text-secondary mb-2">
+                                                        Gửi yêu cầu và ghi chú các điểm sinh viên <strong class="text-dark" th:text="${hs.tenSinhVien}">Lê Quang C</strong> cần chỉnh sửa hoặc hoàn thiện thêm.
+                                                    </p>
+                                                    <div class="mb-2">
+                                                        <label class="form-label small fw-semibold text-secondary mb-1">Nội dung yêu cầu chỉnh sửa <span class="text-danger">*</span></label>
+                                                        <textarea name="ghiChu" rows="4" class="form-control form-control-sm" placeholder="Ghi rõ các mục cần sửa, bổ sung tài liệu..." required></textarea>
+                                                    </div>
+                                                </div>
+                                                <div class="modal-footer py-2 px-3 bg-light border-top">
+                                                    <button type="button" class="btn-enterprise-secondary" data-bs-dismiss="modal">Hủy bỏ</button>
+                                                    <button type="submit" class="btn btn-sm btn-warning py-1 px-3 fw-semibold">Gửi yêu cầu sửa</button>
+                                                </div>
+                                            </form>
+                                        </div>
+                                    </div>
+                                </div>
+
+                            </td>
+                        </tr>
+
+                        <!-- Empty State -->
+                        <tr th:if="${#lists.isEmpty(hoSoList)}">
+                            <td colspan="7" class="text-center py-5 text-muted">
+                                <i class="bi bi-inbox fs-2 d-block mb-2 text-secondary"></i>
+                                <div class="fw-semibold text-dark">Hiện tại chưa có sinh viên nào nộp hồ sơ cho đề tài bạn hướng dẫn</div>
+                                <div class="small text-muted mt-1">Khi sinh viên đăng ký đề tài của Thầy/Cô nộp báo cáo tiến độ, hồ sơ sẽ xuất hiện tại đây để xem xét và duyệt.</div>
+                            </td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+
+    </main>
+
+    <!-- Bootstrap 5 JS Bundle -->
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+</body>
+</html>

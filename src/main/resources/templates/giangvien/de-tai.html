@@ -1,0 +1,262 @@
+<!DOCTYPE html>
+<html lang="vi" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Đề Tài Hướng Dẫn | Cán Bộ Giảng Viên</title>
+    <!-- Bootstrap 5 CSS -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+    <!-- Bootstrap Icons -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" rel="stylesheet">
+    <!-- Custom Enterprise Utility Design System Style -->
+    <link rel="stylesheet" th:href="@{/css/style.css}">
+</head>
+<body>
+
+    <!-- Top Navigation Header -->
+    <div th:replace="~{layout/header :: header}"></div>
+
+    <!-- Main Workspace Container -->
+    <main class="app-container">
+
+        <!-- Screen Header Bar -->
+        <div class="screen-header-bar">
+            <div>
+                <h1 class="screen-title">Quản Lý Đề Tài Hướng Dẫn</h1>
+                <p class="screen-desc">Khởi tạo đề xuất đề tài mới cho sinh viên và theo dõi tiến độ sinh viên đăng ký thực hiện</p>
+            </div>
+            <div class="header-actions">
+                <button type="button" class="btn-enterprise-primary" data-bs-toggle="modal" data-bs-target="#modalCreateDeTaiGv">
+                    <i class="bi bi-plus-lg"></i> Đề xuất đề tài mới
+                </button>
+            </div>
+        </div>
+
+        <!-- Flash Messages -->
+        <div th:if="${successMessage}" class="alert alert-success d-flex align-items-center gap-2 py-2 px-3 small rounded-2 mb-3 border-success-subtle" role="alert">
+            <i class="bi bi-check-circle-fill flex-shrink-0 text-success"></i>
+            <span th:text="${successMessage}">Thao tác thành công!</span>
+        </div>
+
+        <div th:if="${errorMessage}" class="alert alert-danger d-flex align-items-center gap-2 py-2 px-3 small rounded-2 mb-3 border-danger-subtle" role="alert">
+            <i class="bi bi-exclamation-circle-fill flex-shrink-0 text-danger"></i>
+            <span th:text="${errorMessage}">Đã xảy ra lỗi!</span>
+        </div>
+
+        <!-- Enterprise Card: Bảng Đề Tài của Giảng Viên -->
+        <div class="enterprise-card">
+            <div class="enterprise-card-header">
+                <h2 class="enterprise-card-title">
+                    <i class="bi bi-journal-bookmark-fill text-primary"></i>
+                    <span>Danh Sách Đề Tài Bạn Phụ Trách</span>
+                </h2>
+                <span class="badge bg-light text-secondary border fw-medium" style="font-size: 0.75rem;" th:text="${#lists.size(deTaiList)} + ' đề tài'">1 đề tài</span>
+            </div>
+
+            <!-- Data Table -->
+            <div class="data-table-wrapper">
+                <table class="enterprise-table">
+                    <thead>
+                        <tr>
+                            <th style="width: 50px; text-align: center;">STT</th>
+                            <th style="width: 120px;">Mã Đề Tài</th>
+                            <th style="min-width: 280px;">Tên Đề Tài & Lĩnh Vực</th>
+                            <th style="width: 140px; text-align: center;">Trạng Thái</th>
+                            <th style="min-width: 180px;">Sinh Viên Thực Hiện</th>
+                            <th style="width: 140px; text-align: right;">Thao Tác</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr th:each="dt, iter : ${deTaiList}">
+                            <td style="text-align: center;" class="text-muted" th:text="${iter.count}">1</td>
+                            <td>
+                                <strong class="text-primary font-monospace" th:text="${dt.maDeTai}">DT001</strong>
+                            </td>
+                            <td>
+                                <div class="fw-semibold text-dark mb-1" th:text="${dt.tenDeTai}">Tên đề tài</div>
+                                <span class="badge bg-light text-secondary border fw-normal" style="font-size: 0.72rem;" th:text="${dt.linhVuc != null ? dt.linhVuc : 'Chưa phân loại'}">
+                                    Công nghệ phần mềm
+                                </span>
+                            </td>
+                            <td style="text-align: center;">
+                                <span th:if="${dt.trangThai == 'DA_DUYET'}" class="status-pill status-approved" title="Đã duyệt - Mở cho SV đăng ký">
+                                    <i class="bi bi-check2-circle me-1"></i> Đã duyệt
+                                </span>
+                                <span th:if="${dt.trangThai == 'DA_DANG_KY'}" class="status-pill status-scheduled" title="Đã có sinh viên đăng ký">
+                                    <i class="bi bi-person-check me-1"></i> Đã đăng ký
+                                </span>
+                                <span th:if="${dt.trangThai == 'DANG_THUC_HIEN'}" class="status-pill status-scheduled" title="Đang thực hiện đồ án">
+                                    <i class="bi bi-play-circle me-1"></i> Đang làm
+                                </span>
+                                <span th:if="${dt.trangThai == 'CHO_DUYET' or dt.trangThai == 'MOI_TAO'}" class="status-pill status-pending" title="Đang chờ Khoa duyệt">
+                                    <i class="bi bi-hourglass-split me-1"></i> Chờ duyệt
+                                </span>
+                                <span th:if="${dt.trangThai == 'TU_CHOI'}" class="status-pill status-danger" title="Bị từ chối">
+                                    <i class="bi bi-x-circle me-1"></i> Từ chối
+                                </span>
+                                <span th:if="${dt.trangThai == 'HOAN_THANH'}" class="status-pill status-approved">
+                                    <i class="bi bi-award me-1"></i> Hoàn thành
+                                </span>
+                            </td>
+                            <td>
+                                <div th:if="${dt.tenSinhVien != null}">
+                                    <div class="fw-medium text-dark" th:text="${dt.tenSinhVien}">Lê Quang C</div>
+                                    <small class="text-muted font-monospace" style="font-size: 0.72rem;" th:text="'MSSV: ' + ${dt.maSinhVien} + ' (' + ${dt.lopSinhVien} + ')'">MSSV: 20210001</small>
+                                </div>
+                                <div th:unless="${dt.tenSinhVien != null}" class="small text-muted fst-italic">
+                                    Chưa có sinh viên đăng ký
+                                </div>
+                            </td>
+                            <td style="text-align: right;">
+                                <div class="d-inline-flex gap-1">
+                                    <!-- Nút Xem / Duyệt hồ sơ của SV nếu đã có SV đăng ký -->
+                                    <a th:if="${dt.tenSinhVien != null}" th:href="@{/giang-vien/ho-so}" class="btn btn-sm btn-outline-success py-0 px-2" style="font-size: 0.75rem;" title="Xem bài nộp / Duyệt hồ sơ">
+                                        <i class="bi bi-file-earmark-check"></i> Duyệt bài
+                                    </a>
+
+                                    <!-- Nút Sửa -->
+                                    <button type="button" class="btn btn-sm btn-outline-primary py-0 px-2" style="font-size: 0.75rem;"
+                                            data-bs-toggle="modal" th:data-bs-target="'#modalEditDeTaiGv_' + ${dt.deTaiId}">
+                                        <i class="bi bi-pencil-square"></i> Sửa
+                                    </button>
+
+                                    <!-- Nút Xóa (nếu chưa có SV) -->
+                                    <button th:if="${dt.tenSinhVien == null}" type="button" class="btn btn-sm btn-outline-danger py-0 px-2" style="font-size: 0.75rem;"
+                                            data-bs-toggle="modal" th:data-bs-target="'#modalDeleteDeTaiGv_' + ${dt.deTaiId}">
+                                        <i class="bi bi-trash"></i>
+                                    </button>
+                                </div>
+
+                                <!-- Modal Sửa Đề Tài GV -->
+                                <div class="modal fade" th:id="'modalEditDeTaiGv_' + ${dt.deTaiId}" tabindex="-1" aria-hidden="true" style="text-align: left;">
+                                    <div class="modal-dialog modal-dialog-centered modal-lg">
+                                        <div class="modal-content border" style="border-radius: var(--radius-sm);">
+                                            <form th:action="@{'/giang-vien/de-tai/update/' + ${dt.deTaiId}}" method="post">
+                                                <div class="modal-header py-2 px-3 border-bottom">
+                                                    <h5 class="modal-title fs-6 fw-bold text-dark">
+                                                        <i class="bi bi-pencil-square text-primary me-1"></i> Cập Nhật Thông Tin Đề Tài
+                                                    </h5>
+                                                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+                                                </div>
+                                                <div class="modal-body p-3">
+                                                    <div class="row g-2 mb-3">
+                                                        <div class="col-sm-6">
+                                                            <label class="form-label small fw-semibold text-secondary mb-1">Mã Đề Tài</label>
+                                                            <input type="text" th:value="${dt.maDeTai}" class="form-control form-control-sm font-monospace bg-light" disabled>
+                                                        </div>
+                                                        <div class="col-sm-6">
+                                                            <label class="form-label small fw-semibold text-secondary mb-1">Lĩnh Vực</label>
+                                                            <input type="text" name="linhVuc" th:value="${dt.linhVuc}" class="form-control form-control-sm" placeholder="VD: Công nghệ phần mềm" maxlength="100">
+                                                        </div>
+                                                    </div>
+
+                                                    <div class="mb-3">
+                                                        <label class="form-label small fw-semibold text-secondary mb-1">Tên Đề Tài <span class="text-danger">*</span></label>
+                                                        <input type="text" name="tenDeTai" th:value="${dt.tenDeTai}" class="form-control form-control-sm" required maxlength="255">
+                                                    </div>
+
+                                                    <div class="mb-2">
+                                                        <label class="form-label small fw-semibold text-secondary mb-1">Mô tả chi tiết & yêu cầu kỹ thuật</label>
+                                                        <textarea name="moTa" rows="4" class="form-control form-control-sm" th:text="${dt.moTa}"></textarea>
+                                                    </div>
+                                                </div>
+                                                <div class="modal-footer py-2 px-3 bg-light border-top">
+                                                    <button type="button" class="btn-enterprise-secondary" data-bs-dismiss="modal">Hủy bỏ</button>
+                                                    <button type="submit" class="btn-enterprise-primary">Lưu thay đổi</button>
+                                                </div>
+                                            </form>
+                                        </div>
+                                    </div>
+                                </div>
+
+                                <!-- Modal Xác Nhận Xóa Đề Tài GV -->
+                                <div class="modal fade" th:id="'modalDeleteDeTaiGv_' + ${dt.deTaiId}" tabindex="-1" aria-hidden="true" style="text-align: left;">
+                                    <div class="modal-dialog modal-dialog-centered modal-sm">
+                                        <div class="modal-content border" style="border-radius: var(--radius-sm);">
+                                            <form th:action="@{'/giang-vien/de-tai/delete/' + ${dt.deTaiId}}" method="post">
+                                                <div class="modal-header py-2 px-3 border-bottom">
+                                                    <h5 class="modal-title fs-6 fw-bold text-danger">
+                                                        <i class="bi bi-exclamation-triangle-fill me-1"></i> Xác Nhận Xóa
+                                                    </h5>
+                                                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+                                                </div>
+                                                <div class="modal-body p-3">
+                                                    <p class="small text-secondary mb-1">Bạn có chắc muốn xóa đề tài sau?</p>
+                                                    <strong class="text-dark d-block mb-1" th:text="${dt.tenDeTai}">Tên đề tài</strong>
+                                                    <span class="text-muted small d-block font-monospace" th:text="'Mã: ' + ${dt.maDeTai}">Mã: DT001</span>
+                                                </div>
+                                                <div class="modal-footer py-2 px-3 bg-light border-top">
+                                                    <button type="button" class="btn-enterprise-secondary" data-bs-dismiss="modal">Hủy</button>
+                                                    <button type="submit" class="btn btn-sm btn-danger py-1 px-3 fw-semibold">Xóa</button>
+                                                </div>
+                                            </form>
+                                        </div>
+                                    </div>
+                                </div>
+
+                            </td>
+                        </tr>
+
+                        <!-- Empty State -->
+                        <tr th:if="${#lists.isEmpty(deTaiList)}">
+                            <td colspan="6" class="text-center py-5 text-muted">
+                                <i class="bi bi-journal-x fs-2 d-block mb-2 text-secondary"></i>
+                                <span class="fw-semibold">Bạn chưa có đề tài hướng dẫn nào</span>
+                                <div class="small mt-1 text-muted">Bấm nút "Đề xuất đề tài mới" ở trên để tạo đề tài cho sinh viên đăng ký.</div>
+                            </td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+
+    </main>
+
+    <!-- Modal Thêm Đề Tài Mới của GV -->
+    <div class="modal fade" id="modalCreateDeTaiGv" tabindex="-1" aria-hidden="true">
+        <div class="modal-dialog modal-dialog-centered modal-lg">
+            <div class="modal-content border" style="border-radius: var(--radius-sm);">
+                <form th:action="@{/giang-vien/de-tai/create}" method="post" th:object="${newDeTai}">
+                    <div class="modal-header py-2 px-3 border-bottom">
+                        <h5 class="modal-title fs-6 fw-bold text-dark">
+                            <i class="bi bi-journal-plus text-primary me-1"></i> Đề Xuất Đề Tài Khóa Luận Mới
+                        </h5>
+                        <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+                    </div>
+                    <div class="modal-body p-3">
+                        <div class="row g-2 mb-3">
+                            <div class="col-sm-6">
+                                <label class="form-label small fw-semibold text-secondary mb-1">Mã Đề Tài <span class="text-danger">*</span></label>
+                                <input type="text" th:field="*{maDeTai}" class="form-control form-control-sm font-monospace text-uppercase" placeholder="Ví dụ: DT004" required maxlength="20">
+                            </div>
+                            <div class="col-sm-6">
+                                <label class="form-label small fw-semibold text-secondary mb-1">Lĩnh Vực Nghiên Cứu</label>
+                                <input type="text" th:field="*{linhVuc}" class="form-control form-control-sm" placeholder="Ví dụ: Hệ thống phân tán, AI..." maxlength="100">
+                            </div>
+                        </div>
+
+                        <div class="mb-3">
+                            <label class="form-label small fw-semibold text-secondary mb-1">Tên Đề Tài Khóa Luận / Đồ Án <span class="text-danger">*</span></label>
+                            <input type="text" th:field="*{tenDeTai}" class="form-control form-control-sm" placeholder="Nhập tên đề tài đầy đủ..." required maxlength="255">
+                        </div>
+
+                        <div class="mb-2">
+                            <label class="form-label small fw-semibold text-secondary mb-1">Mô tả mục tiêu, yêu cầu kỹ thuật & kết quả mong đợi</label>
+                            <textarea th:field="*{moTa}" rows="4" class="form-control form-control-sm" placeholder="Mô tả tóm tắt nội dung đề tài cho sinh viên tham khảo..."></textarea>
+                        </div>
+                    </div>
+                    <div class="modal-footer py-2 px-3 bg-light border-top">
+                        <button type="button" class="btn-enterprise-secondary" data-bs-dismiss="modal">Hủy bỏ</button>
+                        <button type="submit" class="btn-enterprise-primary">
+                            <i class="bi bi-send-check"></i> Gửi đề xuất đề tài
+                        </button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <!-- Bootstrap 5 JS Bundle -->
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+</body>
+</html>
