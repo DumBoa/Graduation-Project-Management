@@ -34,3 +34,8 @@ build/
 
 ### docs ###
 docs/
+
+### Local secrets / env ###
+.env
+application-local.properties
+src/main/resources/application-local.properties
