@@ -18,7 +18,10 @@ public class LichBaoVeDto {
     private String maDeTai;
     private String tenDeTai;
     private String gvHuongDan;
+    private BigDecimal diemHuongDan;
     private BigDecimal diemPhanBien;
+    private BigDecimal diemHoiDong;
+    private BigDecimal diemTrungBinh; // Điểm trung bình cộng 3 đầu điểm
 
     // Hội đồng & Lịch
     private Integer hoiDongId;
@@ -65,8 +68,14 @@ public class LichBaoVeDto {
     public void setTenDeTai(String tenDeTai) { this.tenDeTai = tenDeTai; }
     public String getGvHuongDan() { return gvHuongDan; }
     public void setGvHuongDan(String gvHuongDan) { this.gvHuongDan = gvHuongDan; }
+    public BigDecimal getDiemHuongDan() { return diemHuongDan; }
+    public void setDiemHuongDan(BigDecimal diemHuongDan) { this.diemHuongDan = diemHuongDan; }
     public BigDecimal getDiemPhanBien() { return diemPhanBien; }
     public void setDiemPhanBien(BigDecimal diemPhanBien) { this.diemPhanBien = diemPhanBien; }
+    public BigDecimal getDiemHoiDong() { return diemHoiDong; }
+    public void setDiemHoiDong(BigDecimal diemHoiDong) { this.diemHoiDong = diemHoiDong; }
+    public BigDecimal getDiemTrungBinh() { return diemTrungBinh; }
+    public void setDiemTrungBinh(BigDecimal diemTrungBinh) { this.diemTrungBinh = diemTrungBinh; }
     public Integer getHoiDongId() { return hoiDongId; }
     public void setHoiDongId(Integer hoiDongId) { this.hoiDongId = hoiDongId; }
     public String getTenHoiDong() { return tenHoiDong; }

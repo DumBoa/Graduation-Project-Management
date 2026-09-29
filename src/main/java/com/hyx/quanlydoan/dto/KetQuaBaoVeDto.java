@@ -15,12 +15,14 @@ public class KetQuaBaoVeDto {
     private String tenDeTai;
     private String maDeTai;
     private String gvHuongDan;
-    private BigDecimal diemPhanBien;
     private String tenHoiDong;
     private LocalDateTime thoiGianBaoVe;
 
     // Điểm & Kết quả
-    private BigDecimal diem;
+    private BigDecimal diemHuongDan;
+    private BigDecimal diemPhanBien;
+    private BigDecimal diemHoiDong;
+    private BigDecimal diem; // Điểm trung bình cộng ĐATN
     private String nhanXet;
     private String ketQua; // DAT, KHONG_DAT
     private String fileKetQua;
@@ -56,8 +58,12 @@ public class KetQuaBaoVeDto {
     public void setMaDeTai(String maDeTai) { this.maDeTai = maDeTai; }
     public String getGvHuongDan() { return gvHuongDan; }
     public void setGvHuongDan(String gvHuongDan) { this.gvHuongDan = gvHuongDan; }
+    public BigDecimal getDiemHuongDan() { return diemHuongDan; }
+    public void setDiemHuongDan(BigDecimal diemHuongDan) { this.diemHuongDan = diemHuongDan; }
     public BigDecimal getDiemPhanBien() { return diemPhanBien; }
     public void setDiemPhanBien(BigDecimal diemPhanBien) { this.diemPhanBien = diemPhanBien; }
+    public BigDecimal getDiemHoiDong() { return diemHoiDong; }
+    public void setDiemHoiDong(BigDecimal diemHoiDong) { this.diemHoiDong = diemHoiDong; }
     public String getTenHoiDong() { return tenHoiDong; }
     public void setTenHoiDong(String tenHoiDong) { this.tenHoiDong = tenHoiDong; }
     public LocalDateTime getThoiGianBaoVe() { return thoiGianBaoVe; }

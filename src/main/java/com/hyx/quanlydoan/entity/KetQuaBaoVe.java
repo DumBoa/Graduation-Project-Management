@@ -19,8 +19,17 @@ public class KetQuaBaoVe {
     @JoinColumn(name = "lich_bao_ve_id", nullable = false, unique = true)
     private LichBaoVe lichBaoVe;
 
+    @Column(name = "diem_huong_dan", precision = 4, scale = 2)
+    private BigDecimal diemHuongDan;
+
+    @Column(name = "diem_phan_bien", precision = 4, scale = 2)
+    private BigDecimal diemPhanBien;
+
+    @Column(name = "diem_hoi_dong", precision = 4, scale = 2)
+    private BigDecimal diemHoiDong;
+
     @Column(name = "diem", precision = 4, scale = 2)
-    private BigDecimal diem;
+    private BigDecimal diem; // Điểm trung bình cộng ĐATN
 
     @Column(name = "nhan_xet", columnDefinition = "TEXT")
     private String nhanXet;
@@ -39,6 +48,18 @@ public class KetQuaBaoVe {
 
     public KetQuaBaoVe(LichBaoVe lichBaoVe, BigDecimal diem, String nhanXet, String ketQua, String fileKetQua) {
         this.lichBaoVe = lichBaoVe;
+        this.diem = diem;
+        this.nhanXet = nhanXet;
+        this.ketQua = ketQua;
+        this.fileKetQua = fileKetQua;
+        this.ngayCapNhat = LocalDateTime.now();
+    }
+
+    public KetQuaBaoVe(LichBaoVe lichBaoVe, BigDecimal diemHuongDan, BigDecimal diemPhanBien, BigDecimal diemHoiDong, BigDecimal diem, String nhanXet, String ketQua, String fileKetQua) {
+        this.lichBaoVe = lichBaoVe;
+        this.diemHuongDan = diemHuongDan;
+        this.diemPhanBien = diemPhanBien;
+        this.diemHoiDong = diemHoiDong;
         this.diem = diem;
         this.nhanXet = nhanXet;
         this.ketQua = ketQua;
@@ -68,6 +89,30 @@ public class KetQuaBaoVe {
 
     public void setLichBaoVe(LichBaoVe lichBaoVe) {
         this.lichBaoVe = lichBaoVe;
+    }
+
+    public BigDecimal getDiemHuongDan() {
+        return diemHuongDan;
+    }
+
+    public void setDiemHuongDan(BigDecimal diemHuongDan) {
+        this.diemHuongDan = diemHuongDan;
+    }
+
+    public BigDecimal getDiemPhanBien() {
+        return diemPhanBien;
+    }
+
+    public void setDiemPhanBien(BigDecimal diemPhanBien) {
+        this.diemPhanBien = diemPhanBien;
+    }
+
+    public BigDecimal getDiemHoiDong() {
+        return diemHoiDong;
+    }
+
+    public void setDiemHoiDong(BigDecimal diemHoiDong) {
+        this.diemHoiDong = diemHoiDong;
     }
 
     public BigDecimal getDiem() {

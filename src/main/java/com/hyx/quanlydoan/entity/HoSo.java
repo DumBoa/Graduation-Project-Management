@@ -1,6 +1,7 @@
 package com.hyx.quanlydoan.entity;
 
 import jakarta.persistence.*;
+import java.math.BigDecimal;
 import java.time.LocalDateTime;
 
 @Entity
@@ -31,6 +32,9 @@ public class HoSo {
 
     @Column(name = "trang_thai", length = 30, nullable = false)
     private String trangThai = "CHO_DUYET"; // CHO_DUYET, DA_DUYET, YEU_CAU_CHINH_SUA, DANG_PHAN_BIEN, DA_PHAN_BIEN, CHO_BAO_VE, DA_BAO_VE, HOAN_THANH
+
+    @Column(name = "diem_huong_dan", precision = 4, scale = 2)
+    private BigDecimal diemHuongDan;
 
     @Column(name = "ghi_chu", columnDefinition = "TEXT")
     private String ghiChu;
@@ -128,6 +132,14 @@ public class HoSo {
 
     public void setGhiChu(String ghiChu) {
         this.ghiChu = ghiChu;
+    }
+
+    public BigDecimal getDiemHuongDan() {
+        return diemHuongDan;
+    }
+
+    public void setDiemHuongDan(BigDecimal diemHuongDan) {
+        this.diemHuongDan = diemHuongDan;
     }
 
     public GiangVien getNguoiDuyet() {

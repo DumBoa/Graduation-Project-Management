@@ -1,5 +1,6 @@
 package com.hyx.quanlydoan.dto;
 
+import java.math.BigDecimal;
 import java.time.LocalDateTime;
 
 public class HoSoDto {
@@ -19,6 +20,7 @@ public class HoSoDto {
     private String filePath;
     private LocalDateTime ngayNop;
     private String trangThai = "CHO_DUYET"; // CHO_DUYET, DA_DUYET, YEU_CAU_CHINH_SUA, DANG_PHAN_BIEN, DA_PHAN_BIEN, CHO_BAO_VE, DA_BAO_VE, HOAN_THANH
+    private BigDecimal diemHuongDan;
     private String ghiChu;
 
     private Integer nguoiDuyetId;
@@ -27,6 +29,9 @@ public class HoSoDto {
 
     private Integer giangVienHuongDanId;
     private String tenGiangVienHuongDan;
+    private String hocViGiangVienHuongDan;
+    private Integer khoaBoMonId;
+    private String tenKhoa;
 
     public HoSoDto() {
     }
@@ -146,6 +151,14 @@ public class HoSoDto {
         this.trangThai = trangThai;
     }
 
+    public BigDecimal getDiemHuongDan() {
+        return diemHuongDan;
+    }
+
+    public void setDiemHuongDan(BigDecimal diemHuongDan) {
+        this.diemHuongDan = diemHuongDan;
+    }
+
     public String getGhiChu() {
         return ghiChu;
     }
@@ -192,5 +205,29 @@ public class HoSoDto {
 
     public void setTenGiangVienHuongDan(String tenGiangVienHuongDan) {
         this.tenGiangVienHuongDan = tenGiangVienHuongDan;
+    }
+
+    public String getHocViGiangVienHuongDan() {
+        return hocViGiangVienHuongDan;
+    }
+
+    public void setHocViGiangVienHuongDan(String hocViGiangVienHuongDan) {
+        this.hocViGiangVienHuongDan = hocViGiangVienHuongDan;
+    }
+
+    public Integer getKhoaBoMonId() {
+        return khoaBoMonId;
+    }
+
+    public void setKhoaBoMonId(Integer khoaBoMonId) {
+        this.khoaBoMonId = khoaBoMonId;
+    }
+
+    public String getTenKhoa() {
+        return tenKhoa;
+    }
+
+    public void setTenKhoa(String tenKhoa) {
+        this.tenKhoa = tenKhoa;
     }
 }
