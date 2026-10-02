@@ -12,7 +12,9 @@ public interface DeTaiService {
     DeTaiDto getDeTaiDtoById(Integer id);
     void createDeTai(DeTaiDto dto);
     void updateDeTai(Integer id, DeTaiDto dto);
+    void updateDeTaiByGiangVien(Integer id, Integer giangVienId, DeTaiDto dto);
     void deleteDeTai(Integer id);
+    void deleteDeTaiByGiangVien(Integer id, Integer giangVienId);
     void duyetDeTai(Integer id);
     void tuChoiDeTai(Integer id);
     void dangKyDeTai(Integer deTaiId, Integer sinhVienId);

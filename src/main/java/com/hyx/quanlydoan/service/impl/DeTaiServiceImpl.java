@@ -141,6 +141,34 @@ public class DeTaiServiceImpl implements DeTaiService {
 
     @Override
     @Transactional
+    public void updateDeTaiByGiangVien(Integer id, Integer giangVienId, DeTaiDto dto) {
+        DeTai deTai = getDeTaiById(id);
+
+        if (deTai.getGiangVienHuongDan() == null || !deTai.getGiangVienHuongDan().getGiangVienId().equals(giangVienId)) {
+            throw new IllegalArgumentException("Bạn không có quyền chỉnh sửa đề tài của giảng viên khác!");
+        }
+
+        long soHoSo = hoSoRepository.countByDeTai(deTai);
+        if (soHoSo > 0 || "DA_DANG_KY".equalsIgnoreCase(deTai.getTrangThai())
+                || "DANG_THUC_HIEN".equalsIgnoreCase(deTai.getTrangThai())
+                || "HOAN_THANH".equalsIgnoreCase(deTai.getTrangThai())) {
+            throw new IllegalStateException("Không thể chỉnh sửa đề tài đã có sinh viên đăng ký hoặc đã hoàn thành!");
+        }
+
+        deTai.setTenDeTai(dto.getTenDeTai().trim());
+        deTai.setMoTa(dto.getMoTa() != null ? dto.getMoTa().trim() : null);
+        deTai.setLinhVuc(dto.getLinhVuc() != null ? dto.getLinhVuc().trim() : null);
+
+        // Nếu đề tài từng bị từ chối, khi GV chỉnh sửa lại sẽ đưa về chờ duyệt
+        if ("TU_CHOI".equalsIgnoreCase(deTai.getTrangThai())) {
+            deTai.setTrangThai("CHO_DUYET");
+        }
+
+        deTaiRepository.save(deTai);
+    }
+
+    @Override
+    @Transactional
     public void deleteDeTai(Integer id) {
         DeTai deTai = getDeTaiById(id);
 
@@ -150,6 +178,16 @@ public class DeTaiServiceImpl implements DeTaiService {
         }
 
         deTaiRepository.delete(deTai);
+    }
+
+    @Override
+    @Transactional
+    public void deleteDeTaiByGiangVien(Integer id, Integer giangVienId) {
+        DeTai deTai = getDeTaiById(id);
+        if (deTai.getGiangVienHuongDan() == null || !deTai.getGiangVienHuongDan().getGiangVienId().equals(giangVienId)) {
+            throw new IllegalArgumentException("Bạn không có quyền xóa đề tài của giảng viên khác!");
+        }
+        deleteDeTai(id);
     }
 
     @Override
@@ -211,10 +249,20 @@ public class DeTaiServiceImpl implements DeTaiService {
                 .orElseThrow(() -> new IllegalArgumentException("Không tìm thấy sinh viên!"));
 
         List<HoSo> list = hoSoRepository.findBySinhVien(sv);
+        boolean found = false;
         for (HoSo hs : list) {
             if (hs.getDeTai() != null && hs.getDeTai().getDeTaiId().equals(deTaiId)) {
+                found = true;
+                String st = hs.getTrangThai();
+                if (!"CHO_DUYET".equalsIgnoreCase(st) && !"YEU_CAU_CHINH_SUA".equalsIgnoreCase(st)) {
+                    throw new IllegalStateException("Không thể hủy đăng ký sau khi hồ sơ đã được duyệt hoặc đã chuyển sang phản biện/bảo vệ!");
+                }
                 hoSoRepository.delete(hs);
             }
+        }
+
+        if (!found) {
+            throw new IllegalArgumentException("Bạn chưa đăng ký đề tài này!");
         }
 
         deTai.setTrangThai("DA_DUYET");

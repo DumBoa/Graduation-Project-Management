@@ -14,6 +14,12 @@ public interface HoSoService {
     HoSo getHoSoById(Integer id);
     void nopHoSo(Integer sinhVienId, String loai, String filePath, String ghiChu);
     void capNhatHoSo(Integer hoSoId, String filePath, String ghiChu);
+    void capNhatHoSo(Integer hoSoId, Integer sinhVienId, String filePath, String ghiChu);
     void duyetHoSo(Integer hoSoId, Integer giangVienId, String ghiChu);
+    void duyetHoSo(Integer hoSoId, Integer giangVienId, java.math.BigDecimal diemHuongDan, String ghiChu);
     void yeuCauChinhSua(Integer hoSoId, Integer giangVienId, String ghiChu);
+    List<HoSoDto> searchHoSo(String keyword, Integer khoaId, String trangThai, String loai);
+    void adminCapNhatHoSo(Integer hoSoId, String trangThai, String ghiChu);
+    void adminCapNhatHoSo(Integer hoSoId, String trangThai, java.math.BigDecimal diemHuongDan, String ghiChu);
+    void xoaHoSo(Integer hoSoId);
 }
