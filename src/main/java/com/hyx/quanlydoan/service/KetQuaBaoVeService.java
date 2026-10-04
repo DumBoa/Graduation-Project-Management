@@ -10,5 +10,6 @@ public interface KetQuaBaoVeService {
     KetQuaBaoVeDto getKetQuaByLichBaoVe(Integer lichBaoVeId);
     KetQuaBaoVeDto getKetQuaBySinhVien(Integer sinhVienId);
     void luuKetQua(Integer lichBaoVeId, BigDecimal diem, String nhanXet, String fileKetQua);
+    void luuKetQua(Integer lichBaoVeId, BigDecimal diemHuongDan, BigDecimal diemPhanBien, BigDecimal diemHoiDong, String nhanXet, String fileKetQua);
     void xoaKetQua(Integer ketQuaBaoVeId);
 }

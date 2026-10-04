@@ -68,6 +68,12 @@ public class LichBaoVeServiceImpl implements LichBaoVeService {
             throw new IllegalStateException("Hồ sơ của sinh viên này đã được xếp lịch bảo vệ trước đó!");
         }
 
+        String st = hoSo.getTrangThai();
+        if ("CHO_DUYET".equalsIgnoreCase(st) || "YEU_CAU_CHINH_SUA".equalsIgnoreCase(st)
+                || "HOAN_THANH".equalsIgnoreCase(st) || "KHONG_DAT".equalsIgnoreCase(st)) {
+            throw new IllegalStateException("Hồ sơ hiện ở trạng thái '" + st + "' chưa đủ điều kiện xếp lịch bảo vệ!");
+        }
+
         String finalDiaDiem = (diaDiem != null && !diaDiem.trim().isEmpty())
                 ? diaDiem.trim()
                 : hoiDong.getDiaDiem();
@@ -83,15 +89,27 @@ public class LichBaoVeServiceImpl implements LichBaoVeService {
 
     @Override
     @Transactional
-    public void capNhatLich(Integer lichBaoVeId, LocalDateTime thoiGian, String diaDiem, String ghiChu) {
+    public void capNhatLich(Integer lichBaoVeId, Integer hoiDongId, LocalDateTime thoiGian, String diaDiem, String ghiChu) {
         LichBaoVe lbv = lichBaoVeRepository.findById(lichBaoVeId)
                 .orElseThrow(() -> new IllegalArgumentException("Không tìm thấy lịch bảo vệ!"));
+
+        if (hoiDongId != null) {
+            HoiDong hd = hoiDongRepository.findById(hoiDongId)
+                    .orElseThrow(() -> new IllegalArgumentException("Không tìm thấy hội đồng bảo vệ!"));
+            lbv.setHoiDong(hd);
+        }
 
         if (thoiGian != null) lbv.setThoiGian(thoiGian);
         if (diaDiem != null && !diaDiem.trim().isEmpty()) lbv.setDiaDiem(diaDiem.trim());
         if (ghiChu != null) lbv.setGhiChu(ghiChu.trim());
 
         lichBaoVeRepository.save(lbv);
+    }
+
+    @Override
+    @Transactional
+    public void capNhatLich(Integer lichBaoVeId, LocalDateTime thoiGian, String diaDiem, String ghiChu) {
+        capNhatLich(lichBaoVeId, null, thoiGian, diaDiem, ghiChu);
     }
 
     @Override
@@ -187,6 +205,7 @@ public class LichBaoVeServiceImpl implements LichBaoVeService {
                 }
             }
 
+            dto.setDiemHuongDan(hs.getDiemHuongDan());
             // Điểm phản biện
             List<PhanBien> pbList = phanBienRepository.findByHoSo(hs);
             if (!pbList.isEmpty()) {
@@ -197,9 +216,18 @@ public class LichBaoVeServiceImpl implements LichBaoVeService {
         // Kết quả hội đồng
         Optional<KetQuaBaoVe> kqOpt = ketQuaBaoVeRepository.findByLichBaoVe(lbv);
         if (kqOpt.isPresent()) {
-            dto.setDiemBaoVe(kqOpt.get().getDiem());
-            dto.setKetQuaBaoVe(kqOpt.get().getKetQua());
-            dto.setNhanXetHoiDong(kqOpt.get().getNhanXet());
+            KetQuaBaoVe kq = kqOpt.get();
+            dto.setDiemBaoVe(kq.getDiemHoiDong() != null ? kq.getDiemHoiDong() : kq.getDiem());
+            dto.setDiemHoiDong(kq.getDiemHoiDong() != null ? kq.getDiemHoiDong() : kq.getDiem());
+            dto.setDiemTrungBinh(kq.getDiem());
+            dto.setKetQuaBaoVe(kq.getKetQua());
+            dto.setNhanXetHoiDong(kq.getNhanXet());
+            if (kq.getDiemHuongDan() != null) {
+                dto.setDiemHuongDan(kq.getDiemHuongDan());
+            }
+            if (kq.getDiemPhanBien() != null) {
+                dto.setDiemPhanBien(kq.getDiemPhanBien());
+            }
         }
 
         return dto;
