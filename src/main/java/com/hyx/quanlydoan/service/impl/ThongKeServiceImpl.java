@@ -62,18 +62,18 @@ public class ThongKeServiceImpl implements ThongKeService {
         dto.setTotalKetQua(ketQuaBaoVeRepository.count());
 
         // 2. Thống kê Đề tài theo trạng thái
-        dto.setDeTaiChoDuyet(deTaiRepository.countByTrangThai("CHO_DUYET"));
+        dto.setDeTaiChoDuyet(deTaiRepository.countByTrangThai("CHO_DUYET") + deTaiRepository.countByTrangThai("MOI_TAO"));
         dto.setDeTaiDaDuyet(deTaiRepository.countByTrangThai("DA_DUYET"));
-        dto.setDeTaiDangThucHien(deTaiRepository.countByTrangThai("DANG_THUC_HIEN"));
+        dto.setDeTaiDangThucHien(deTaiRepository.countByTrangThai("DANG_THUC_HIEN") + deTaiRepository.countByTrangThai("DA_DANG_KY"));
         dto.setDeTaiHoanThanh(deTaiRepository.countByTrangThai("HOAN_THANH"));
         dto.setDeTaiTuChoi(deTaiRepository.countByTrangThai("TU_CHOI"));
 
         // 3. Thống kê Hồ sơ theo trạng thái
         dto.setHoSoChoDuyet(hoSoRepository.countByTrangThai("CHO_DUYET"));
-        dto.setHoSoDaDuyet(hoSoRepository.countByTrangThai("DA_DUYET"));
-        dto.setHoSoCanChinhSua(hoSoRepository.countByTrangThai("CAN_CHINH_SUA"));
-        dto.setHoSoDaPhanBien(hoSoRepository.countByTrangThai("DA_PHAN_BIEN"));
-        dto.setHoSoDaBaoVe(hoSoRepository.countByTrangThai("DA_BAO_VE"));
+        dto.setHoSoDaDuyet(hoSoRepository.countByTrangThai("DA_DUYET") + hoSoRepository.countByTrangThai("DANG_PHAN_BIEN"));
+        dto.setHoSoCanChinhSua(hoSoRepository.countByTrangThai("YEU_CAU_CHINH_SUA"));
+        dto.setHoSoDaPhanBien(hoSoRepository.countByTrangThai("DA_PHAN_BIEN") + hoSoRepository.countByTrangThai("CHO_BAO_VE"));
+        dto.setHoSoDaBaoVe(hoSoRepository.countByTrangThai("DA_BAO_VE") + hoSoRepository.countByTrangThai("KHONG_DAT"));
         dto.setHoSoHoanThanh(hoSoRepository.countByTrangThai("HOAN_THANH"));
 
         // 4. Thống kê Kết quả bảo vệ & Điểm số
@@ -103,7 +103,7 @@ public class ThongKeServiceImpl implements ThongKeService {
                     xuatSac++;
                 } else if (val >= 8.0) {
                     gioi++;
-                } else if (val >= 7.0) {
+                } else if (val >= 6.5) {
                     kha++;
                 } else if (val >= 5.0) {
                     trungBinh++;
