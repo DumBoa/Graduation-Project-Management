@@ -1544,16 +1544,15 @@ body {
 .cal-time-slot-label {
   background: #f8fafc;
   text-align: center;
-  padding: 0.25rem 0.2rem;
+  padding: 0.35rem 0.25rem;
   font-size: 0.72rem;
   font-weight: 700;
   color: var(--text-muted);
-  height: 50px;
-  min-height: 50px;
-  max-height: 50px;
+  min-height: 62px;
+  height: 62px;
   vertical-align: middle;
   border-right: 1px solid var(--border-default);
-  line-height: 1.15;
+  line-height: 1.2;
 }
 
 .cal-time-slot-label .slot-range {
@@ -1561,14 +1560,14 @@ body {
   font-weight: 500;
   color: #94a3b8;
   display: block;
-  margin-top: 0.1rem;
+  margin-top: 0.15rem;
 }
 
 .cal-day-slot {
-  height: 50px;
-  min-height: 50px;
-  max-height: 50px;
-  padding: 2px 3px;
+  min-height: 62px;
+  height: 62px;
+  max-height: 120px;
+  padding: 3px 4px;
   position: relative;
   background: #ffffff;
   transition: background-color 0.15s ease;
@@ -1603,9 +1602,9 @@ body {
 /* Event Card in Time Slot - Ultra-clean & compact */
 .cal-event-card {
   border-radius: 4px;
-  padding: 2px 6px;
+  padding: 3px 6px;
   font-size: 0.72rem;
-  margin-bottom: 2px;
+  margin-bottom: 3px;
   cursor: pointer;
   transition: all 0.15s ease;
   border-left: 3px solid #2563eb;
@@ -1618,7 +1617,7 @@ body {
 
 .cal-event-card:hover {
   transform: translateY(-1px);
-  box-shadow: 0 4px 10px rgba(0, 0, 0, 0.1);
+  box-shadow: 0 4px 10px rgba(0, 0, 0, 0.12);
   z-index: 10;
 }
 
@@ -1647,6 +1646,10 @@ body {
 
 .cal-day-slot:hover:not(.read-only) .cal-add-btn-ghost {
   display: block;
+}
+
+.cal-day-slot:has(.cal-event-card) .cal-add-btn-ghost {
+  display: none !important;
 }
 
 

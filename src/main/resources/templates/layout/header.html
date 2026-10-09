@@ -10,7 +10,7 @@
                     <i class="bi bi-mortarboard-fill"></i>
                 </div>
                 <div class="header-brand-text">
-                    <span class="header-brand-title">ĐẠI HỌC CÔNG NGHỆ</span>
+                    <span class="header-brand-title">EduThesis</span>
                     <span class="header-brand-sub">QUẢN LÝ ĐỒ ÁN TỐT NGHIỆP</span>
                 </div>
             </a>
@@ -64,10 +64,16 @@
                     <!-- 8. Thao tác khác Dropdown -->
                     <div class="dropdown header-nav-dropdown">
                         <button class="header-nav-link dropdown-toggle" type="button" data-bs-toggle="dropdown" aria-expanded="false"
-                                th:classappend="${currentUri != null and (#strings.startsWith(currentUri, '/admin/ket-qua') or #strings.startsWith(currentUri, '/admin/thong-ke') or #strings.startsWith(currentUri, '/admin/khoa') or #strings.startsWith(currentUri, '/admin/tai-khoan'))} ? 'active' : ''">
+                                th:classappend="${currentUri != null and (#strings.startsWith(currentUri, '/admin/ho-so') or #strings.startsWith(currentUri, '/admin/ket-qua') or #strings.startsWith(currentUri, '/admin/thong-ke') or #strings.startsWith(currentUri, '/admin/khoa') or #strings.startsWith(currentUri, '/admin/tai-khoan'))} ? 'active' : ''">
                             Mở rộng
                         </button>
                         <ul class="dropdown-menu shadow-sm">
+                            <li>
+                                <a class="dropdown-item" th:href="@{/admin/ho-so}"
+                                   th:classappend="${currentUri != null and #strings.startsWith(currentUri, '/admin/ho-so')} ? 'active' : ''">
+                                    <i class="bi bi-folder2-open me-1"></i> Hồ sơ đồ án
+                                </a>
+                            </li>
                             <li>
                                 <a class="dropdown-item" th:href="@{/admin/ket-qua}"
                                    th:classappend="${currentUri != null and #strings.startsWith(currentUri, '/admin/ket-qua')} ? 'active' : ''">
@@ -137,7 +143,7 @@
                     </a>
                     <a th:href="@{/sinh-vien/ho-so}" class="header-nav-link"
                        th:classappend="${currentUri != null and #strings.startsWith(currentUri, '/sinh-vien/ho-so')} ? 'active' : ''">
-                        Nộp hồ sơ
+                        Nộp báo cáo
                     </a>
                     <a th:href="@{/sinh-vien/lich-bao-ve}" class="header-nav-link"
                        th:classappend="${currentUri != null and #strings.startsWith(currentUri, '/sinh-vien/lich-bao-ve')} ? 'active' : ''">
@@ -151,25 +157,28 @@
             </nav>
         </div>
 
-        <!-- Right: Search, Notifications & User Profile (Không bị chèn đè) -->
+        <!-- Right: Search (Admin) & User Profile -->
         <div class="header-right-cluster">
-            <!-- Search Box -->
-            <div class="header-search-box d-none d-md-flex">
+            <!-- Working Quick Search for Admin -->
+            <form th:action="@{/admin/de-tai}" method="get" class="header-search-box d-none d-md-flex"
+                  sec:authorize="hasAnyAuthority('ROLE_ADMIN', 'ADMIN')">
                 <i class="bi bi-search text-muted small"></i>
-                <input type="text" placeholder="Tìm sinh viên, đề tài...">
-            </div>
+                <input type="text" name="keyword" placeholder="Tìm nhanh đề tài..." aria-label="Tìm nhanh đề tài">
+            </form>
 
-            <!-- Notifications Icon Button -->
-            <button class="header-icon-btn d-none d-sm-flex" type="button" title="Thông báo hệ thống">
-                <i class="bi bi-bell"></i>
-            </button>
+            <!-- CSRF metadata for AJAX fetch calls -->
+            <input type="hidden" id="globalCsrfMeta" th:if="${_csrf != null}"
+                   th:data-header="${_csrf.headerName}" th:value="${_csrf.token}">
 
             <!-- User Menu Dropdown -->
             <div class="dropdown">
                 <div class="header-user-block dropdown-toggle" id="userMenuBtn" data-bs-toggle="dropdown" aria-expanded="false">
-                    <img src="https://images.unsplash.com/photo-1534528741775-53994a69daeb?auto=format&fit=crop&w=120&q=80" class="header-user-avatar" alt="Avatar">
+                    <div class="header-user-avatar d-flex align-items-center justify-content-center bg-primary text-white fw-bold"
+                         style="font-size: 0.85rem;">
+                        <i class="bi bi-person-fill"></i>
+                    </div>
                     <div class="header-user-info d-none d-sm-flex">
-                        <span class="header-user-name" sec:authentication="name">Quản trị viên</span>
+                        <span class="header-user-name" sec:authentication="name">Người dùng</span>
                         <span class="header-user-role" sec:authorize="hasAnyAuthority('ROLE_ADMIN', 'ADMIN')">Quản trị hệ thống</span>
                         <span class="header-user-role" sec:authorize="hasAnyAuthority('ROLE_GIANG_VIEN', 'GIANG_VIEN')">Giảng viên</span>
                         <span class="header-user-role" sec:authorize="hasAnyAuthority('ROLE_SINH_VIEN', 'SINH_VIEN')">Sinh viên</span>
@@ -190,6 +199,33 @@
 
         <script>
             (function() {
+                // Attach CSRF token automatically to same-origin mutating fetch() calls
+                var csrfEl = document.getElementById('globalCsrfMeta');
+                if (csrfEl && window.fetch) {
+                    var csrfHeader = csrfEl.getAttribute('data-header');
+                    var csrfToken = csrfEl.value;
+                    var originalFetch = window.fetch.bind(window);
+                    window.fetch = function(input, init) {
+                        init = init || {};
+                        var method = (init.method || 'GET').toUpperCase();
+                        var url = typeof input === 'string' ? input : (input && input.url ? input.url : '');
+                        var isSameOrigin = !url || url.startsWith('/') || url.startsWith(window.location.origin);
+                        if (csrfHeader && csrfToken && isSameOrigin && !['GET', 'HEAD', 'OPTIONS', 'TRACE'].includes(method)) {
+                            if (init.headers instanceof Headers) {
+                                if (!init.headers.has(csrfHeader)) {
+                                    init.headers.set(csrfHeader, csrfToken);
+                                }
+                            } else {
+                                init.headers = Object.assign({}, init.headers || {});
+                                if (!init.headers[csrfHeader]) {
+                                    init.headers[csrfHeader] = csrfToken;
+                                }
+                            }
+                        }
+                        return originalFetch(input, init);
+                    };
+                }
+
                 function updateActiveNav() {
                     var currentPath = window.location.pathname;
                     var navLinks = document.querySelectorAll('.header-nav .header-nav-link, .header-nav .dropdown-item');

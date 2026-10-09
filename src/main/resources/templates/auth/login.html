@@ -617,8 +617,8 @@
 
             <!-- Form Wrapper -->
             <div class="form-wrapper">
-                <h1 class="form-heading">Log in to your account</h1>
-                <p class="form-subheading">Please enter your details</p>
+                <h1 class="form-heading">Đăng nhập hệ thống</h1>
+                <p class="form-subheading">Vui lòng nhập thông tin tài khoản được cấp</p>
 
                 <!-- Feedback alerts -->
                 <div th:if="${errorMessage}" class="alert alert-danger d-flex align-items-center gap-2 py-2 px-3 small rounded-3 mb-3 border-0" style="background-color: #fef2f2; color: #dc2626;" role="alert">
@@ -635,20 +635,20 @@
                 <form th:action="@{/login}" method="post" id="loginForm">
                     <!-- Email / Username -->
                     <div class="mb-3">
-                        <label for="username" class="input-label">Email or Username</label>
+                        <label for="username" class="input-label">Tên đăng nhập</label>
                         <div class="input-box">
-                            <i class="bi bi-envelope input-icon-left"></i>
-                            <input type="text" class="custom-input" id="username" name="username" placeholder="Enter your email or username" required autofocus>
+                            <i class="bi bi-person input-icon-left"></i>
+                            <input type="text" class="custom-input" id="username" name="username" placeholder="Nhập tên đăng nhập..." required autofocus>
                         </div>
                     </div>
 
                     <!-- Password -->
                     <div class="mb-3">
-                        <label for="password" class="input-label">Password</label>
+                        <label for="password" class="input-label">Mật khẩu</label>
                         <div class="input-box">
                             <i class="bi bi-lock input-icon-left"></i>
                             <input type="password" class="custom-input" id="password" name="password" placeholder="••••••••" required>
-                            <button type="button" class="toggle-password-btn" id="togglePasswordBtn">
+                            <button type="button" class="toggle-password-btn" id="togglePasswordBtn" aria-label="Hiện/ẩn mật khẩu">
                                 <i class="bi bi-eye" id="togglePasswordIcon"></i>
                             </button>
                         </div>
@@ -658,26 +658,26 @@
                     <div class="form-options-row">
                         <label class="remember-checkbox">
                             <input type="checkbox" name="remember-me" id="rememberMe">
-                            <span>Remember for 30 days</span>
+                            <span>Ghi nhớ đăng nhập (30 ngày)</span>
                         </label>
-                        <a href="javascript:void(0)" onclick="toggleDemoPanel()" class="forgot-link">Forgot password</a>
+                        <span class="text-muted small">Quên mật khẩu? Liên hệ Giáo vụ khoa</span>
                     </div>
 
                     <!-- Submit Button -->
                     <button type="submit" class="btn-submit-login">
-                        Log in
+                        Đăng nhập
                     </button>
                 </form>
 
                 <!-- OR Divider -->
                 <div class="or-divider">
-                    <span>OR</span>
+                    <span>HOẶC</span>
                 </div>
 
-                <!-- SmartCard / Demo 1-Click Button -->
+                <!-- Demo 1-Click Button -->
                 <button type="button" class="btn-demo-smartcard" onclick="toggleDemoPanel()">
                     <i class="bi bi-person-vcard text-primary fs-5"></i>
-                    <span>Log in with SmartCard / Demo</span>
+                    <span>Điền nhanh tài khoản Demo</span>
                 </button>
 
                 <!-- Demo Accounts Panel (Auto-fill) -->
@@ -692,45 +692,13 @@
                             <strong class="small text-dark">admin</strong>
                         </div>
                         <span class="text-muted small">pass: 123456 <i class="bi bi-arrow-right-short text-primary"></i></span>
-                    </div>
-
-                    <div class="demo-item" onclick="fillAccount('gv_nguyenvana', '123456')">
-                        <div class="d-flex align-items-center gap-2">
-                            <span class="role-pill pill-gv">Giảng viên</span>
-                            <strong class="small text-dark">gv_nguyenvana</strong>
-                        </div>
-                        <span class="text-muted small">pass: 123456 <i class="bi bi-arrow-right-short text-primary"></i></span>
-                    </div>
-
-                    <div class="demo-item" onclick="fillAccount('gv_tranthib', '123456')">
-                        <div class="d-flex align-items-center gap-2">
-                            <span class="role-pill pill-gv">Giảng viên</span>
-                            <strong class="small text-dark">gv_tranthib</strong>
-                        </div>
-                        <span class="text-muted small">pass: 123456 <i class="bi bi-arrow-right-short text-primary"></i></span>
-                    </div>
-
-                    <div class="demo-item" onclick="fillAccount('20232446', '123456')">
-                        <div class="d-flex align-items-center gap-2">
-                            <span class="role-pill pill-sv">Sinh viên</span>
-                            <strong class="small text-dark">20232446</strong>
-                        </div>
-                        <span class="text-muted small">pass: 123456 <i class="bi bi-arrow-right-short text-primary"></i></span>
-                    </div>
-
-                    <div class="demo-item" onclick="fillAccount('sv_lequangc', '123456')">
-                        <div class="d-flex align-items-center gap-2">
-                            <span class="role-pill pill-sv">Sinh viên</span>
-                            <strong class="small text-dark">sv_lequangc</strong>
-                        </div>
-                        <span class="text-muted small">pass: 123456 <i class="bi bi-arrow-right-short text-primary"></i></span>
-                    </div>
+                    </div>                   
                 </div>
             </div>
 
             <!-- Footer Terms -->
             <div class="auth-footer-terms">
-                By logging in, you agree to our <a href="#">Terms of Use</a> &bull; Hệ thống quản lý đồ án © 2026
+                Hệ thống Quản lý Đồ án &amp; Hội đồng Bảo vệ &copy; 2026
             </div>
         </div>
 
@@ -750,7 +718,7 @@
 
                 <!-- Headline -->
                 <h2 class="banner-tagline">
-                    Empowering academic excellence & research
+                    Quản lý quy trình đồ án &amp; hội đồng bảo vệ tập trung
                 </h2>
 
                 <!-- 3D Angled Tablet Mockup -->
@@ -788,7 +756,7 @@
                                     <i class="bi bi-search me-1"></i> Search records...
                                 </div>
                                 <div class="d-flex align-items-center gap-2">
-                                    <span style="font-size: 0.6rem; color: #475569; font-weight: 600;">TS. Nguyễn Văn A</span>
+                                    <span style="font-size: 0.6rem; color: #475569; font-weight: 600;">Đào Huy Hoàng</span>
                                     <div style="width: 18px; height: 18px; border-radius: 50%; background: #0265d2;"></div>
                                 </div>
                             </div>
@@ -796,11 +764,11 @@
                             <!-- Stat Cards -->
                             <div class="mock-stats-row">
                                 <div class="mock-stat-card">
-                                    <div class="mock-stat-val">24</div>
+                                    <div class="mock-stat-val">1.5K</div>
                                     <div class="mock-stat-lbl">Đề tài hướng dẫn</div>
                                 </div>
                                 <div class="mock-stat-card">
-                                    <div class="mock-stat-val">12</div>
+                                    <div class="mock-stat-val">102</div>
                                     <div class="mock-stat-lbl">Phản biện chờ duyệt</div>
                                 </div>
                                 <div class="mock-stat-card">
@@ -813,17 +781,17 @@
                             <div class="mock-table-card">
                                 <div class="mock-table-title">Hồ Sơ Đồ Án Gần Đây</div>
                                 <div class="mock-table-row">
-                                    <span style="font-weight: 600; color: #0f172a;">Lê Quang C</span>
+                                    <span style="font-weight: 600; color: #0f172a;">Đào Huy Hoàng</span>
                                     <span style="color: #64748b;">Hệ thống AI nhận diện...</span>
                                     <span class="mock-badge">Đã duyệt</span>
                                 </div>
                                 <div class="mock-table-row">
-                                    <span style="font-weight: 600; color: #0f172a;">Phạm Thị D</span>
+                                    <span style="font-weight: 600; color: #0f172a;">Nguyên Văn Khang</span>
                                     <span style="color: #64748b;">Nền tảng thương mại...</span>
                                     <span class="mock-badge" style="background: #fef3c7; color: #d97706;">Chờ phản biện</span>
                                 </div>
                                 <div class="mock-table-row">
-                                    <span style="font-weight: 600; color: #0f172a;">Trần Văn E</span>
+                                    <span style="font-weight: 600; color: #0f172a;">Trần Thiên Định</span>
                                     <span style="color: #64748b;">Bảo mật mạng IoT...</span>
                                     <span class="mock-badge" style="background: #eff6ff; color: #1d4ed8;">Đã lên lịch</span>
                                 </div>
