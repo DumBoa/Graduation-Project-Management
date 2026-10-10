@@ -2,6 +2,7 @@ package com.hyx.quanlydoan.controller.admin;
 
 import com.hyx.quanlydoan.dto.KhoaBoMonDto;
 import com.hyx.quanlydoan.service.KhoaBoMonService;
+import com.hyx.quanlydoan.util.PaginationUtil;
 import jakarta.validation.Valid;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
@@ -22,9 +23,13 @@ public class AdminKhoaController {
     }
 
     @GetMapping
-    public String index(@RequestParam(value = "keyword", required = false) String keyword, Model model) {
-        List<KhoaBoMonDto> khoaList = khoaBoMonService.searchKhoa(keyword);
-        model.addAttribute("khoaList", khoaList);
+    public String index(@RequestParam(value = "keyword", required = false) String keyword,
+                        @RequestParam(value = "page", defaultValue = "1") Integer page,
+                        Model model) {
+        List<KhoaBoMonDto> allList = khoaBoMonService.searchKhoa(keyword);
+        List<KhoaBoMonDto> pagedList = PaginationUtil.paginate(allList, page, 5, model);
+
+        model.addAttribute("khoaList", pagedList);
         model.addAttribute("keyword", keyword != null ? keyword : "");
         if (!model.containsAttribute("newKhoa")) {
             model.addAttribute("newKhoa", new KhoaBoMonDto());

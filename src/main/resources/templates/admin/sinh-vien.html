@@ -161,7 +161,7 @@
                             </td>
 
                             <!-- STT -->
-                            <td style="text-align: center;" class="text-muted" th:text="${iter.count}">1</td>
+                            <td style="text-align: center;" class="text-muted" th:text="${(currentPage - 1) * pageSize + iter.count}">1</td>
 
                             <!-- Mã Sinh Viên -->
                             <td>
@@ -283,6 +283,34 @@
                         </tr>
                     </tbody>
                 </table>
+            </div>
+
+            <!-- Phân trang 5 sinh viên / trang -->
+            <div th:if="${totalItems > 0}" class="d-flex flex-wrap align-items-center justify-content-between py-2 px-3 bg-white border-top gap-2" style="font-size: 0.8125rem;">
+                <div class="text-muted">
+                    Hiển thị <span class="fw-bold text-dark" th:text="${(currentPage - 1) * pageSize + 1}">1</span>
+                    - <span class="fw-bold text-dark" th:text="${T(java.lang.Math).min(currentPage * pageSize, totalItems)}">5</span>
+                    trên tổng số <span class="fw-bold text-dark" th:text="${totalItems}">10</span> sinh viên
+                </div>
+                <nav th:if="${totalPages > 1}" aria-label="Page navigation">
+                    <ul class="pagination pagination-sm m-0">
+                        <li class="page-item" th:classappend="${currentPage == 1} ? 'disabled'">
+                            <a class="page-link" th:href="@{/admin/sinh-vien(page=${currentPage - 1}, keyword=${keyword}, khoaId=${khoaId}, deTaiStatus=${deTaiStatus}, tkStatus=${tkStatus})}">
+                                <i class="bi bi-chevron-left"></i>
+                            </a>
+                        </li>
+                        <li th:each="p : ${#numbers.sequence(1, totalPages)}"
+                            class="page-item" th:classappend="${p == currentPage} ? 'active'">
+                            <a class="page-link" th:text="${p}"
+                               th:href="@{/admin/sinh-vien(page=${p}, keyword=${keyword}, khoaId=${khoaId}, deTaiStatus=${deTaiStatus}, tkStatus=${tkStatus})}">1</a>
+                        </li>
+                        <li class="page-item" th:classappend="${currentPage == totalPages} ? 'disabled'">
+                            <a class="page-link" th:href="@{/admin/sinh-vien(page=${currentPage + 1}, keyword=${keyword}, khoaId=${khoaId}, deTaiStatus=${deTaiStatus}, tkStatus=${tkStatus})}">
+                                <i class="bi bi-chevron-right"></i>
+                            </a>
+                        </li>
+                    </ul>
+                </nav>
             </div>
         </div>
 

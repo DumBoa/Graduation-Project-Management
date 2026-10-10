@@ -4,6 +4,7 @@ import com.hyx.quanlydoan.dto.GiangVienDto;
 import com.hyx.quanlydoan.dto.KhoaBoMonDto;
 import com.hyx.quanlydoan.service.GiangVienService;
 import com.hyx.quanlydoan.service.KhoaBoMonService;
+import com.hyx.quanlydoan.util.PaginationUtil;
 import jakarta.servlet.http.HttpServletResponse;
 import jakarta.validation.Valid;
 import org.springframework.http.ResponseEntity;
@@ -44,6 +45,7 @@ public class AdminGiangVienController {
                         @RequestParam(value = "khoaId", required = false) Integer khoaId,
                         @RequestParam(value = "hocVi", required = false) String hocVi,
                         @RequestParam(value = "tkStatus", required = false) String tkStatus,
+                        @RequestParam(value = "page", defaultValue = "1") Integer page,
                         Model model) {
         List<GiangVienDto> giangVienList = giangVienService.searchGiangVien(keyword, khoaId);
 
@@ -59,7 +61,10 @@ public class AdminGiangVienController {
 
         List<KhoaBoMonDto> khoaList = khoaBoMonService.getAllKhoaWithStats();
 
-        model.addAttribute("giangVienList", giangVienList);
+        // Phân trang 5 giảng viên / trang
+        List<GiangVienDto> pagedList = PaginationUtil.paginate(giangVienList, page, 5, model);
+
+        model.addAttribute("giangVienList", pagedList);
         model.addAttribute("khoaList", khoaList);
         model.addAttribute("hocViList", HOC_VI_LIST);
         model.addAttribute("keyword", keyword != null ? keyword : "");

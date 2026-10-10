@@ -2,6 +2,7 @@ package com.hyx.quanlydoan.controller.admin;
 
 import com.hyx.quanlydoan.dto.TaiKhoanDto;
 import com.hyx.quanlydoan.service.TaiKhoanService;
+import com.hyx.quanlydoan.util.PaginationUtil;
 import jakarta.validation.Valid;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
@@ -25,9 +26,12 @@ public class AdminTaiKhoanController {
     public String index(@RequestParam(value = "keyword", required = false) String keyword,
                         @RequestParam(value = "vaiTro", required = false) String vaiTro,
                         @RequestParam(value = "trangThai", required = false) Boolean trangThai,
+                        @RequestParam(value = "page", defaultValue = "1") Integer page,
                         Model model) {
-        List<TaiKhoanDto> taiKhoanList = taiKhoanService.getAllTaiKhoan(keyword, vaiTro, trangThai);
-        model.addAttribute("taiKhoanList", taiKhoanList);
+        List<TaiKhoanDto> allList = taiKhoanService.getAllTaiKhoan(keyword, vaiTro, trangThai);
+        List<TaiKhoanDto> pagedList = PaginationUtil.paginate(allList, page, 5, model);
+
+        model.addAttribute("taiKhoanList", pagedList);
         model.addAttribute("keyword", keyword != null ? keyword : "");
         model.addAttribute("selectedVaiTro", vaiTro != null ? vaiTro : "");
         model.addAttribute("selectedTrangThai", trangThai);

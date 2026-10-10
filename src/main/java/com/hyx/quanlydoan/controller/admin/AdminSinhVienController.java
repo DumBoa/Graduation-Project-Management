@@ -4,6 +4,7 @@ import com.hyx.quanlydoan.dto.KhoaBoMonDto;
 import com.hyx.quanlydoan.dto.SinhVienDto;
 import com.hyx.quanlydoan.service.KhoaBoMonService;
 import com.hyx.quanlydoan.service.SinhVienService;
+import com.hyx.quanlydoan.util.PaginationUtil;
 import jakarta.servlet.http.HttpServletResponse;
 import jakarta.validation.Valid;
 import org.springframework.http.ResponseEntity;
@@ -39,6 +40,7 @@ public class AdminSinhVienController {
                         @RequestParam(value = "khoaId", required = false) Integer khoaId,
                         @RequestParam(value = "deTaiStatus", required = false) String deTaiStatus,
                         @RequestParam(value = "tkStatus", required = false) String tkStatus,
+                        @RequestParam(value = "page", defaultValue = "1") Integer page,
                         Model model) {
         List<SinhVienDto> allList = sinhVienService.getAllSinhVien();
 
@@ -65,7 +67,10 @@ public class AdminSinhVienController {
 
         List<KhoaBoMonDto> khoaList = khoaBoMonService.getAllKhoaWithStats();
 
-        model.addAttribute("sinhVienList", sinhVienList);
+        // Phân trang 5 sinh viên / trang
+        List<SinhVienDto> pagedList = PaginationUtil.paginate(sinhVienList, page, 5, model);
+
+        model.addAttribute("sinhVienList", pagedList);
         model.addAttribute("khoaList", khoaList);
         model.addAttribute("keyword", keyword != null ? keyword : "");
         model.addAttribute("khoaId", khoaId);
