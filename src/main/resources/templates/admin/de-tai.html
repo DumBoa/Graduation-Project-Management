@@ -129,7 +129,7 @@
                     </thead>
                     <tbody>
                         <tr th:each="dt, iter : ${deTaiList}">
-                            <td style="text-align: center;" class="text-muted" th:text="${iter.count}">1</td>
+                            <td style="text-align: center;" class="text-muted" th:text="${(currentPage - 1) * pageSize + iter.count}">1</td>
                             <td>
                                 <strong class="text-primary font-monospace" th:text="${dt.maDeTai}">DT001</strong>
                             </td>
@@ -288,6 +288,9 @@
                                             </div>
                                             <div class="modal-footer py-2 px-3 bg-light border-top">
                                                 <button type="button" class="btn-enterprise-secondary" data-bs-dismiss="modal">Đóng</button>
+                                                <a th:if="${dt.tenSinhVien != null}" th:href="@{/admin/ho-so(keyword=${dt.maDeTai})}" class="btn btn-sm btn-outline-info py-1 px-3 d-inline-flex align-items-center gap-1">
+                                                    <i class="bi bi-folder2-open"></i> Xem hồ sơ đồ án
+                                                </a>
                                                 <button type="button" class="btn-enterprise-primary" data-bs-dismiss="modal"
                                                         data-bs-toggle="modal" th:data-bs-target="'#modalEditDeTai_' + ${dt.deTaiId}">
                                                     <i class="bi bi-pencil-square"></i> Sửa đề tài này
@@ -313,6 +316,7 @@
                                                     <div class="row g-2 mb-3">
                                                         <div class="col-sm-4">
                                                             <label class="form-label small fw-semibold text-secondary mb-1">Mã Đề Tài</label>
+                                                            <input type="hidden" name="maDeTai" th:value="${dt.maDeTai}">
                                                             <input type="text" th:value="${dt.maDeTai}" class="form-control form-control-sm font-monospace bg-light" disabled>
                                                         </div>
                                                         <div class="col-sm-4">
@@ -412,6 +416,34 @@
                         </tr>
                     </tbody>
                 </table>
+            </div>
+
+            <!-- Phân trang 5 đề tài / trang -->
+            <div th:if="${totalItems > 0}" class="d-flex flex-wrap align-items-center justify-content-between py-2 px-3 bg-white border-top gap-2" style="font-size: 0.8125rem;">
+                <div class="text-muted">
+                    Hiển thị <span class="fw-bold text-dark" th:text="${(currentPage - 1) * pageSize + 1}">1</span>
+                    - <span class="fw-bold text-dark" th:text="${T(java.lang.Math).min(currentPage * pageSize, totalItems)}">5</span>
+                    trên tổng số <span class="fw-bold text-dark" th:text="${totalItems}">10</span> đề tài
+                </div>
+                <nav th:if="${totalPages > 1}" aria-label="Page navigation">
+                    <ul class="pagination pagination-sm m-0">
+                        <li class="page-item" th:classappend="${currentPage == 1} ? 'disabled'">
+                            <a class="page-link" th:href="@{/admin/de-tai(page=${currentPage - 1}, keyword=${keyword}, trangThai=${trangThai}, khoaId=${khoaId}, giangVienId=${giangVienId})}">
+                                <i class="bi bi-chevron-left"></i>
+                            </a>
+                        </li>
+                        <li th:each="p : ${#numbers.sequence(1, totalPages)}"
+                            class="page-item" th:classappend="${p == currentPage} ? 'active'">
+                            <a class="page-link" th:text="${p}"
+                               th:href="@{/admin/de-tai(page=${p}, keyword=${keyword}, trangThai=${trangThai}, khoaId=${khoaId}, giangVienId=${giangVienId})}">1</a>
+                        </li>
+                        <li class="page-item" th:classappend="${currentPage == totalPages} ? 'disabled'">
+                            <a class="page-link" th:href="@{/admin/de-tai(page=${currentPage + 1}, keyword=${keyword}, trangThai=${trangThai}, khoaId=${khoaId}, giangVienId=${giangVienId})}">
+                                <i class="bi bi-chevron-right"></i>
+                            </a>
+                        </li>
+                    </ul>
+                </nav>
             </div>
         </div>
 

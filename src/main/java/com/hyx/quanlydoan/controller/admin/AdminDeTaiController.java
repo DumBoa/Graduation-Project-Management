@@ -6,6 +6,7 @@ import com.hyx.quanlydoan.dto.KhoaBoMonDto;
 import com.hyx.quanlydoan.service.DeTaiService;
 import com.hyx.quanlydoan.service.GiangVienService;
 import com.hyx.quanlydoan.service.KhoaBoMonService;
+import com.hyx.quanlydoan.util.PaginationUtil;
 import jakarta.validation.Valid;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
@@ -24,8 +25,8 @@ public class AdminDeTaiController {
     private final KhoaBoMonService khoaBoMonService;
 
     public AdminDeTaiController(DeTaiService deTaiService,
-                                GiangVienService giangVienService,
-                                KhoaBoMonService khoaBoMonService) {
+                               GiangVienService giangVienService,
+                               KhoaBoMonService khoaBoMonService) {
         this.deTaiService = deTaiService;
         this.giangVienService = giangVienService;
         this.khoaBoMonService = khoaBoMonService;
@@ -36,12 +37,16 @@ public class AdminDeTaiController {
                         @RequestParam(value = "trangThai", required = false) String trangThai,
                         @RequestParam(value = "khoaId", required = false) Integer khoaId,
                         @RequestParam(value = "giangVienId", required = false) Integer giangVienId,
+                        @RequestParam(value = "page", defaultValue = "1") Integer page,
                         Model model) {
         List<DeTaiDto> deTaiList = deTaiService.searchDeTai(keyword, trangThai, khoaId, giangVienId);
         List<GiangVienDto> giangVienList = giangVienService.getAllGiangVien();
         List<KhoaBoMonDto> khoaList = khoaBoMonService.getAllKhoaWithStats();
 
-        model.addAttribute("deTaiList", deTaiList);
+        // Phân trang 5 đề tài / trang
+        List<DeTaiDto> pagedList = PaginationUtil.paginate(deTaiList, page, 5, model);
+
+        model.addAttribute("deTaiList", pagedList);
         model.addAttribute("giangVienList", giangVienList);
         model.addAttribute("khoaList", khoaList);
         model.addAttribute("keyword", keyword != null ? keyword : "");

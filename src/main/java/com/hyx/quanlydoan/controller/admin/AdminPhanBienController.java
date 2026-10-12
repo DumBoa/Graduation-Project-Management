@@ -5,6 +5,7 @@ import com.hyx.quanlydoan.dto.HoSoDto;
 import com.hyx.quanlydoan.dto.PhanBienDto;
 import com.hyx.quanlydoan.service.GiangVienService;
 import com.hyx.quanlydoan.service.PhanBienService;
+import com.hyx.quanlydoan.util.PaginationUtil;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
 import org.springframework.web.bind.annotation.*;
@@ -25,12 +26,15 @@ public class AdminPhanBienController {
     }
 
     @GetMapping
-    public String index(Model model) {
+    public String index(@RequestParam(value = "page", defaultValue = "1") Integer page, Model model) {
         List<PhanBienDto> phanBienList = phanBienService.getAllPhanBien();
         List<HoSoDto> hoSoChoPhanBien = phanBienService.getHoSoChoPhanBien();
         List<GiangVienDto> giangVienList = giangVienService.getAllGiangVien();
 
-        model.addAttribute("phanBienList", phanBienList);
+        // Phân trang 5 phản biện / trang
+        List<PhanBienDto> pagedList = PaginationUtil.paginate(phanBienList, page, 5, model);
+
+        model.addAttribute("phanBienList", pagedList);
         model.addAttribute("hoSoChoPhanBien", hoSoChoPhanBien);
         model.addAttribute("giangVienList", giangVienList);
 
