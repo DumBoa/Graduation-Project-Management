@@ -187,6 +187,21 @@
                     <span class="badge bg-light text-secondary border fw-medium" style="font-size: 0.75rem;" th:text="${#lists.size(lichList)} + ' ca bảo vệ'">0 ca</span>
                 </div>
 
+                <!-- Thanh Tìm Kiếm & Lọc Bảng Chi Tiết -->
+                <div class="p-2 border-bottom bg-light d-flex align-items-center justify-content-between gap-2 flex-wrap">
+                    <div class="d-flex align-items-center gap-2 flex-grow-1" style="max-width: 600px;">
+                        <div class="input-group input-group-sm">
+                            <span class="input-group-text bg-white"><i class="bi bi-search text-muted"></i></span>
+                            <input type="text" id="inputSearchTableSchedule" class="form-control" placeholder="Tìm kiếm sinh viên, MSSV, đề tài, phòng...">
+                        </div>
+                        <select id="selectFilterHoiDongTable" class="form-select form-select-sm" style="min-width: 200px; max-width: 240px;">
+                            <option value="">-- Tất cả hội đồng --</option>
+                            <option th:each="hd : ${hoiDongList}" th:value="${hd.hoiDongId}" th:text="${hd.tenHoiDong}">Hội đồng CNTT 01</option>
+                        </select>
+                    </div>
+                    <span class="small text-muted" id="tableFilterCount"></span>
+                </div>
+
                 <div class="data-table-wrapper">
                     <table class="enterprise-table">
                         <thead>
@@ -198,11 +213,11 @@
                                 <th style="width: 160px; text-align: center;">Thời Gian</th>
                                 <th style="width: 130px; text-align: center;">Trạng Thái</th>
                                 <th style="width: 100px; text-align: center;">Điểm HĐ</th>
-                                <th style="width: 110px; text-align: right;">Thao Tác</th>
+                                <th style="width: 125px; text-align: right;">Thao Tác</th>
                             </tr>
                         </thead>
-                        <tbody>
-                            <tr th:each="lbv, iter : ${lichList}">
+                        <tbody id="tableScheduleTbody">
+                            <tr th:each="lbv, iter : ${lichList}" th:data-id="${lbv.lichBaoVeId}" th:data-hoidongid="${lbv.hoiDongId}" class="table-schedule-row">
                                 <td style="text-align: center;" class="text-muted" th:text="${iter.count}">1</td>
                                 <td>
                                     <div class="fw-semibold text-dark" th:text="${lbv.tenSinhVien}">Lê Quang C</div>
@@ -239,6 +254,11 @@
                                         <button type="button" class="btn btn-sm btn-outline-info py-0 px-2 btn-view-defense-detail"
                                                 th:data-id="${lbv.lichBaoVeId}" style="font-size: 0.75rem;" title="Xem chi tiết">
                                             <i class="bi bi-eye"></i>
+                                        </button>
+                                        <button th:if="${isAdmin}" type="button"
+                                                class="btn btn-sm btn-outline-primary py-0 px-2 btn-edit-defense"
+                                                th:data-id="${lbv.lichBaoVeId}" style="font-size: 0.75rem;" title="Chỉnh sửa ca bảo vệ">
+                                            <i class="bi bi-pencil-square"></i>
                                         </button>
                                         <button th:if="${isAdmin and lbv.diemBaoVe == null}" type="button"
                                                 class="btn btn-sm btn-outline-danger py-0 px-2 btn-delete-defense"
@@ -416,6 +436,15 @@
                                     Thời Gian Bắt Đầu Bảo Vệ <span class="text-danger">*</span>
                                 </label>
                                 <input type="datetime-local" name="thoiGian" id="inputCreateThoiGian" class="form-control form-control-sm" required>
+                                <div class="d-flex flex-wrap gap-1 mt-1">
+                                    <span class="small text-muted me-1 align-self-center" style="font-size: 0.68rem;">Chọn ca:</span>
+                                    <button type="button" class="btn btn-xs btn-outline-secondary py-0 px-1 btn-quick-slot" data-target="create" data-time="07:30" style="font-size: 0.7rem;">Ca 1 (07:30)</button>
+                                    <button type="button" class="btn btn-xs btn-outline-secondary py-0 px-1 btn-quick-slot" data-target="create" data-time="09:00" style="font-size: 0.7rem;">Ca 2 (09:00)</button>
+                                    <button type="button" class="btn btn-xs btn-outline-secondary py-0 px-1 btn-quick-slot" data-target="create" data-time="10:30" style="font-size: 0.7rem;">Ca 3 (10:30)</button>
+                                    <button type="button" class="btn btn-xs btn-outline-secondary py-0 px-1 btn-quick-slot" data-target="create" data-time="13:00" style="font-size: 0.7rem;">Ca 4 (13:00)</button>
+                                    <button type="button" class="btn btn-xs btn-outline-secondary py-0 px-1 btn-quick-slot" data-target="create" data-time="14:30" style="font-size: 0.7rem;">Ca 5 (14:30)</button>
+                                    <button type="button" class="btn btn-xs btn-outline-secondary py-0 px-1 btn-quick-slot" data-target="create" data-time="16:00" style="font-size: 0.7rem;">Ca 6 (16:00)</button>
+                                </div>
                             </div>
 
                             <!-- Phòng bảo vệ -->
@@ -443,7 +472,7 @@
             </div>
         </div>
 
-        <!-- MODAL: CHỈNH SỬA THỜI GIAN & PHÒNG BẢO VỆ -->
+        <!-- MODAL: CHỈNH SỬA THỜI GIAN, HỘI ĐỒNG & PHÒNG BẢO VỆ -->
         <div class="modal fade" id="modalEditLich" tabindex="-1" aria-hidden="true">
             <div class="modal-dialog modal-dialog-centered">
                 <div class="modal-content border shadow-sm" style="border-radius: var(--radius-sm);">
@@ -451,7 +480,7 @@
                         <div class="modal-header py-2 px-3 border-bottom bg-light">
                             <h5 class="modal-title fs-6 fw-bold text-dark d-flex align-items-center gap-2">
                                 <i class="bi bi-pencil-square text-primary"></i>
-                                <span>Cập Nhật Lịch Bảo Vệ</span>
+                                <span>Chỉnh Sửa Ca Bảo Vệ</span>
                             </h5>
                             <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
                         </div>
@@ -461,28 +490,54 @@
                                 <div>Đề tài: <span class="text-secondary" id="editTopicName">Tên đề tài</span></div>
                             </div>
 
+                            <!-- Chọn Hội đồng -->
+                            <div class="mb-3">
+                                <label class="form-label small fw-semibold text-secondary mb-1">
+                                    Hội Đồng Chấm Bảo Vệ <span class="text-danger">*</span>
+                                </label>
+                                <select name="hoiDongId" id="editHoiDongId" class="form-select form-select-sm" required>
+                                    <option th:each="hd : ${hoiDongList}"
+                                            th:value="${hd.hoiDongId}"
+                                            th:data-diadiem="${hd.diaDiem}"
+                                            th:text="${hd.tenHoiDong} + ' (' + ${hd.maHoiDong} + (${hd.diaDiem != null ? ' - ' + hd.diaDiem : ''}) + ')'">
+                                        Hội đồng CNTT 01
+                                    </option>
+                                </select>
+                            </div>
+
                             <div class="mb-3">
                                 <label class="form-label small fw-semibold text-secondary mb-1">
                                     Thời Gian Bắt Đầu Mới <span class="text-danger">*</span>
                                 </label>
                                 <input type="datetime-local" name="thoiGian" id="editThoiGian" class="form-control form-control-sm" required>
+                                <div class="d-flex flex-wrap gap-1 mt-1">
+                                    <span class="small text-muted me-1 align-self-center" style="font-size: 0.68rem;">Chọn ca:</span>
+                                    <button type="button" class="btn btn-xs btn-outline-secondary py-0 px-1 btn-quick-slot" data-target="edit" data-time="07:30" style="font-size: 0.7rem;">Ca 1 (07:30)</button>
+                                    <button type="button" class="btn btn-xs btn-outline-secondary py-0 px-1 btn-quick-slot" data-target="edit" data-time="09:00" style="font-size: 0.7rem;">Ca 2 (09:00)</button>
+                                    <button type="button" class="btn btn-xs btn-outline-secondary py-0 px-1 btn-quick-slot" data-target="edit" data-time="10:30" style="font-size: 0.7rem;">Ca 3 (10:30)</button>
+                                    <button type="button" class="btn btn-xs btn-outline-secondary py-0 px-1 btn-quick-slot" data-target="edit" data-time="13:00" style="font-size: 0.7rem;">Ca 4 (13:00)</button>
+                                    <button type="button" class="btn btn-xs btn-outline-secondary py-0 px-1 btn-quick-slot" data-target="edit" data-time="14:30" style="font-size: 0.7rem;">Ca 5 (14:30)</button>
+                                    <button type="button" class="btn btn-xs btn-outline-secondary py-0 px-1 btn-quick-slot" data-target="edit" data-time="16:00" style="font-size: 0.7rem;">Ca 6 (16:00)</button>
+                                </div>
                             </div>
 
                             <div class="mb-3">
                                 <label class="form-label small fw-semibold text-secondary mb-1">
-                                    Địa Điểm / Phòng Bảo Vệ
+                                    Địa Điểm / Phòng Bảo Vệ <span class="text-danger">*</span>
                                 </label>
                                 <input type="text" name="diaDiem" id="editDiaDiem" class="form-control form-control-sm" required>
                             </div>
 
                             <div class="mb-2">
                                 <label class="form-label small fw-semibold text-secondary mb-1">Ghi Chú</label>
-                                <textarea name="ghiChu" id="editGhiChu" rows="2" class="form-control form-control-sm"></textarea>
+                                <textarea name="ghiChu" id="editGhiChu" rows="2" class="form-control form-control-sm" placeholder="Ghi chú về thứ tự báo cáo, chuẩn bị máy chiếu..."></textarea>
                             </div>
                         </div>
                         <div class="modal-footer py-2 px-3 bg-light border-top">
                             <button type="button" class="btn-enterprise-secondary" data-bs-dismiss="modal">Hủy bỏ</button>
-                            <button type="submit" class="btn-enterprise-primary">Lưu thay đổi</button>
+                            <button type="submit" class="btn-enterprise-primary">
+                                <i class="bi bi-check2-circle me-1"></i> Lưu thay đổi
+                            </button>
                         </div>
                     </form>
                 </div>
@@ -503,25 +558,50 @@
         (function() {
             // Danh sách các khung giờ tiêu chuẩn (Slots)
             const TIME_SLOTS = [
-                { id: 'slot_1', label: '07:30 - 09:00', startHour: 7.5, endHour: 9.0, defaultTime: '07:30' },
-                { id: 'slot_2', label: '09:00 - 10:30', startHour: 9.0, endHour: 10.5, defaultTime: '09:00' },
-                { id: 'slot_3', label: '10:30 - 12:00', startHour: 10.5, endHour: 12.0, defaultTime: '10:30' },
-                { id: 'slot_4', label: '13:00 - 14:30', startHour: 13.0, endHour: 14.5, defaultTime: '13:00' },
-                { id: 'slot_5', label: '14:30 - 16:00', startHour: 14.5, endHour: 16.0, defaultTime: '14:30' },
-                { id: 'slot_6', label: '16:00 - 17:30', startHour: 16.0, endHour: 17.5, defaultTime: '16:00' }
+                { id: 'slot_1', name: 'Ca 1', timeRange: '07:30 - 09:00', defaultTime: '07:30' },
+                { id: 'slot_2', name: 'Ca 2', timeRange: '09:00 - 10:30', defaultTime: '09:00' },
+                { id: 'slot_3', name: 'Ca 3', timeRange: '10:30 - 12:00', defaultTime: '10:30' },
+                { id: 'slot_4', name: 'Ca 4', timeRange: '13:00 - 14:30', defaultTime: '13:00' },
+                { id: 'slot_5', name: 'Ca 5', timeRange: '14:30 - 16:00', defaultTime: '14:30' },
+                { id: 'slot_6', name: 'Ca 6', timeRange: '16:00 - 17:30', defaultTime: '16:00' }
             ];
 
             const DAY_NAMES = ['Thứ Hai', 'Thứ Ba', 'Thứ Tư', 'Thứ Năm', 'Thứ Sáu', 'Thứ Bảy', 'Chủ Nhật'];
 
-            // Trạng thái ngày được chọn (mặc định lấy tuần của sự kiện đầu tiên hoặc hôm nay)
-            let currentMondayDate = getMonday(new Date());
-            if (allScheduleEvents && allScheduleEvents.length > 0) {
-                try {
-                    const firstEvDate = new Date(allScheduleEvents[0].thoiGian);
-                    if (!isNaN(firstEvDate.getTime())) {
-                        currentMondayDate = getMonday(firstEvDate);
-                    }
-                } catch (e) {}
+            // ============================================
+            // HELPER FUNCTIONS XỬ LÝ NGÀY GIỜ & SLOT
+            // ============================================
+            function parseEventDate(timeStr) {
+                if (!timeStr) return null;
+                if (timeStr instanceof Date) return timeStr;
+                const parts = String(timeStr).match(/^(\d{4})-(\d{2})-(\d{2})[T\s](\d{2}):(\d{2})/);
+                if (parts) {
+                    return new Date(
+                        parseInt(parts[1], 10),
+                        parseInt(parts[2], 10) - 1,
+                        parseInt(parts[3], 10),
+                        parseInt(parts[4], 10),
+                        parseInt(parts[5], 10)
+                    );
+                }
+                const d = new Date(timeStr);
+                return isNaN(d.getTime()) ? null : d;
+            }
+
+            function parseLocalDate(dateStr) {
+                if (!dateStr) return null;
+                const parts = String(dateStr).split('-');
+                if (parts.length === 3) {
+                    return new Date(parseInt(parts[0], 10), parseInt(parts[1], 10) - 1, parseInt(parts[2], 10));
+                }
+                return new Date(dateStr);
+            }
+
+            function formatDateTimeLocal(dtStr) {
+                const d = parseEventDate(dtStr);
+                if (!d) return '';
+                const pad = n => String(n).padStart(2, '0');
+                return `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}T${pad(d.getHours())}:${pad(d.getMinutes())}`;
             }
 
             function getMonday(d) {
@@ -547,9 +627,60 @@
             }
 
             function isSameDay(d1, d2) {
+                if (!d1 || !d2) return false;
                 return d1.getFullYear() === d2.getFullYear() &&
                        d1.getMonth() === d2.getMonth() &&
                        d1.getDate() === d2.getDate();
+            }
+
+            // Phân bổ chính xác ca bảo vệ - KHÔNG TRÙNG LẶP CA
+            function getEventSlotId(evDate) {
+                if (!evDate) return null;
+                const hourDec = evDate.getHours() + (evDate.getMinutes() / 60);
+
+                // Buổi sáng:
+                if (hourDec < 9.0) return 'slot_1';      // Trước 09:00 -> Ca 1 (07:30 - 09:00)
+                if (hourDec < 10.5) return 'slot_2';     // 09:00 đến < 10:30 -> Ca 2 (09:00 - 10:30)
+                if (hourDec < 12.5) return 'slot_3';     // 10:30 đến < 12:30 -> Ca 3 (10:30 - 12:00)
+
+                // Buổi chiều:
+                if (hourDec < 14.5) return 'slot_4';     // 12:30 đến < 14:30 -> Ca 4 (13:00 - 14:30)
+                if (hourDec < 16.0) return 'slot_5';     // 14:30 đến < 16:00 -> Ca 5 (14:30 - 16:00)
+                return 'slot_6';                         // 16:00 trở đi -> Ca 6 (16:00 - 17:30)
+            }
+
+            // Trạng thái ngày được chọn ban đầu (ưu tiên tuần có sự kiện gần nhất)
+            let currentMondayDate = getMonday(new Date());
+            if (allScheduleEvents && allScheduleEvents.length > 0) {
+                const today = new Date();
+                today.setHours(0, 0, 0, 0);
+                const curMon = getMonday(today);
+                const curSun = new Date(curMon);
+                curSun.setDate(curMon.getDate() + 7);
+
+                const hasCurrentWeekEvents = allScheduleEvents.some(ev => {
+                    const d = parseEventDate(ev.thoiGian);
+                    return d && d >= curMon && d < curSun;
+                });
+
+                if (!hasCurrentWeekEvents) {
+                    const upcomingEvents = allScheduleEvents
+                        .map(ev => parseEventDate(ev.thoiGian))
+                        .filter(d => d && d >= today)
+                        .sort((a, b) => a - b);
+
+                    if (upcomingEvents.length > 0) {
+                        currentMondayDate = getMonday(upcomingEvents[0]);
+                    } else {
+                        const pastEvents = allScheduleEvents
+                            .map(ev => parseEventDate(ev.thoiGian))
+                            .filter(d => d)
+                            .sort((a, b) => b - a);
+                        if (pastEvents.length > 0) {
+                            currentMondayDate = getMonday(pastEvents[0]);
+                        }
+                    }
+                }
             }
 
             // ============================================
@@ -603,8 +734,8 @@
                     const tdTime = document.createElement('td');
                     tdTime.className = 'cal-time-slot-label';
                     tdTime.innerHTML = `
-                        <strong>${slot.label.split(' - ')[0]}</strong>
-                        <span class="slot-range">${slot.label.split(' - ')[1]}</span>
+                        <div class="fw-bold text-dark" style="font-size: 0.72rem;">${slot.name}</div>
+                        <span class="slot-range" style="font-size: 0.65rem; color: #64748b;">${slot.timeRange}</span>
                     `;
                     tr.appendChild(tdTime);
 
@@ -628,14 +759,20 @@
                             tdSlot.innerHTML = '<i class="bi bi-plus-circle cal-add-btn-ghost"></i>';
                         }
 
-                        // Tìm các sự kiện rơi vào ngày và slot này
+                        // Tìm các sự kiện rơi vào ngày và slot này (PHÂN LOẠI CHÍNH XÁC, KHÔNG TRÙNG LẶP CA)
                         const slotEvents = filteredEvents.filter(ev => {
                             if (!ev.thoiGian) return false;
-                            const evDate = new Date(ev.thoiGian);
+                            const evDate = parseEventDate(ev.thoiGian);
+                            if (!evDate) return false;
                             if (!isSameDay(evDate, dayDate)) return false;
+                            return getEventSlotId(evDate) === slot.id;
+                        });
 
-                            const hourDec = evDate.getHours() + (evDate.getMinutes() / 60);
-                            return hourDec >= (slot.startHour - 0.25) && hourDec < (slot.endHour + 0.25);
+                        // Sắp xếp thứ tự theo giờ bắt đầu
+                        slotEvents.sort((a, b) => {
+                            const da = parseEventDate(a.thoiGian);
+                            const db = parseEventDate(b.thoiGian);
+                            return (da ? da.getTime() : 0) - (db ? db.getTime() : 0);
                         });
 
                         // Render thẻ sự kiện gọn gàng
@@ -646,17 +783,18 @@
                             evCard.setAttribute('data-eventid', ev.lichBaoVeId);
 
                             const evTimeStr = ev.thoiGian ? ev.thoiGian.substring(11, 16) : '';
-                            const scoreBadge = ev.diemBaoVe != null
-                                ? `<span class="badge bg-success-subtle text-success border font-monospace" style="font-size: 0.62rem; padding: 1px 3px;">${ev.diemBaoVe}đ</span>`
+                            const scoreVal = ev.diemTrungBinh != null ? ev.diemTrungBinh : ev.diemBaoVe;
+                            const scoreBadge = scoreVal != null
+                                ? `<span class="badge bg-success-subtle text-success border font-monospace" style="font-size: 0.62rem; padding: 1px 3px;">${scoreVal}đ</span>`
                                 : `<span class="text-secondary font-monospace" style="font-size: 0.65rem;">${ev.maDeTai || ''}</span>`;
 
                             evCard.innerHTML = `
                                 <div class="d-flex align-items-center justify-content-between mb-0" style="line-height: 1.2;">
-                                    <span class="fw-bold text-dark text-truncate" style="max-width: 72%; font-size: 0.72rem;" title="${ev.tenSinhVien}">${ev.tenSinhVien}</span>
+                                    <span class="fw-bold text-dark text-truncate" style="max-width: 72%; font-size: 0.72rem;" title="${ev.tenSinhVien} - ${ev.tenDeTai || ''}">${ev.tenSinhVien}</span>
                                     <span class="badge bg-primary-subtle text-primary border" style="font-size: 0.62rem; padding: 1px 3px;">${evTimeStr}</span>
                                 </div>
                                 <div class="d-flex align-items-center justify-content-between text-muted text-truncate" style="font-size: 0.67rem; line-height: 1.2; margin-top: 1px;">
-                                    <span class="text-truncate" style="max-width: 65%;" title="${ev.diaDiem || 'Phòng HĐ'}"><i class="bi bi-geo-alt"></i> ${ev.diaDiem || 'Phòng HĐ'}</span>
+                                    <span class="text-truncate" style="max-width: 65%;" title="${ev.diaDiem || 'Phòng HĐ'} - ${ev.tenHoiDong || ''}"><i class="bi bi-geo-alt"></i> ${ev.diaDiem || 'Phòng HĐ'}</span>
                                     ${scoreBadge}
                                 </div>
                             `;
@@ -701,9 +839,9 @@
                 document.getElementById('drawerTopicCode').textContent = ev.maDeTai || 'DT00';
                 document.getElementById('drawerAdvisor').textContent = ev.gvHuongDan || 'Chưa phân công';
 
-                const evDate = new Date(ev.thoiGian);
+                const evDate = parseEventDate(ev.thoiGian);
                 document.getElementById('drawerTime').textContent = ev.thoiGian ? ev.thoiGian.substring(11, 16) : '--:--';
-                document.getElementById('drawerDate').textContent = !isNaN(evDate.getTime()) ? formatDateFull(evDate) : '';
+                document.getElementById('drawerDate').textContent = (evDate && !isNaN(evDate.getTime())) ? formatDateFull(evDate) : '';
                 document.getElementById('drawerLocation').textContent = ev.diaDiem || 'Phòng họp hội đồng';
 
                 const isCompleted = ev.trangThai === 'DA_HOAN_THANH';
@@ -713,10 +851,20 @@
 
                 const scoreRow = document.getElementById('drawerScoreRow');
                 const scoreVal = document.getElementById('drawerScoreVal');
-                if (ev.diemBaoVe != null) {
+                if (ev.diemBaoVe != null || ev.diemTrungBinh != null || ev.diemHoiDong != null) {
                     scoreRow.classList.remove('d-none');
                     scoreVal.classList.remove('d-none');
-                    scoreVal.innerHTML = `<span class="badge bg-success-subtle text-success border font-monospace fs-6">${ev.diemBaoVe} điểm</span>`;
+                    const diemTB = ev.diemTrungBinh != null ? ev.diemTrungBinh : ev.diemBaoVe;
+                    scoreVal.innerHTML = `
+                        <div class="d-flex flex-column gap-1">
+                            <div><strong class="text-success font-monospace fs-6">${diemTB}đ</strong> <span class="badge bg-success-subtle text-success border small" style="font-size:0.65rem;">Điểm ĐATN</span></div>
+                            <div class="small text-muted" style="font-size:0.75rem;">
+                                <span>HD: <b>${ev.diemHuongDan != null ? ev.diemHuongDan + 'đ' : '-'}</b></span> | 
+                                <span>PB: <b>${ev.diemPhanBien != null ? ev.diemPhanBien + 'đ' : '-'}</b></span> | 
+                                <span>HĐ: <b>${ev.diemHoiDong != null ? ev.diemHoiDong + 'đ' : (ev.diemBaoVe != null ? ev.diemBaoVe + 'đ' : '-')}</b></span>
+                            </div>
+                        </div>
+                    `;
                 } else {
                     scoreRow.classList.add('d-none');
                     scoreVal.classList.add('d-none');
@@ -737,21 +885,76 @@
                 });
             });
 
-            // Nút Chỉnh Sửa từ Drawer (chỉ khi có Admin)
-            document.getElementById('btnDrawerEditDefense')?.addEventListener('click', function() {
-                if (drawer) drawer.hide();
-                if (!currentSelectedEvent) return;
-
+            // ============================================
+            // CHỈNH SỬA LỊCH BẢO VỆ
+            // ============================================
+            function openEditModalForEvent(ev) {
+                if (!ev) return;
                 const editModalEl = document.getElementById('modalEditLich');
                 if (!editModalEl) return;
                 const editModal = new bootstrap.Modal(editModalEl);
-                document.getElementById('formEditLich').action = '/admin/lich-bao-ve/update/' + currentSelectedEvent.lichBaoVeId;
-                document.getElementById('editSvName').textContent = currentSelectedEvent.tenSinhVien;
-                document.getElementById('editTopicName').textContent = currentSelectedEvent.tenDeTai;
-                document.getElementById('editThoiGian').value = currentSelectedEvent.thoiGian ? currentSelectedEvent.thoiGian.substring(0, 16) : '';
-                document.getElementById('editDiaDiem').value = currentSelectedEvent.diaDiem || '';
-                document.getElementById('editGhiChu').value = currentSelectedEvent.ghiChu || '';
+                document.getElementById('formEditLich').action = '/admin/lich-bao-ve/update/' + ev.lichBaoVeId;
+                document.getElementById('editSvName').textContent = ev.tenSinhVien || 'Sinh viên';
+                document.getElementById('editTopicName').textContent = ev.tenDeTai || 'Đề tài';
+                
+                const selectHd = document.getElementById('editHoiDongId');
+                if (selectHd && ev.hoiDongId) {
+                    selectHd.value = ev.hoiDongId;
+                }
+
+                document.getElementById('editThoiGian').value = formatDateTimeLocal(ev.thoiGian);
+                document.getElementById('editDiaDiem').value = ev.diaDiem || '';
+                document.getElementById('editGhiChu').value = ev.ghiChu || '';
                 editModal.show();
+            }
+
+            // Nút Chỉnh Sửa từ Drawer
+            document.getElementById('btnDrawerEditDefense')?.addEventListener('click', function() {
+                if (drawer) drawer.hide();
+                if (currentSelectedEvent) {
+                    openEditModalForEvent(currentSelectedEvent);
+                }
+            });
+
+            // Nút Chỉnh Sửa từ Bảng Danh Sách
+            document.querySelectorAll('.btn-edit-defense').forEach(btn => {
+                btn.addEventListener('click', function(e) {
+                    e.stopPropagation();
+                    const id = parseInt(this.getAttribute('data-id'), 10);
+                    const ev = allScheduleEvents.find(e => e.lichBaoVeId === id);
+                    if (ev) openEditModalForEvent(ev);
+                });
+            });
+
+            // Tự động điền phòng bảo vệ khi đổi Hội đồng trong modal sửa
+            document.getElementById('editHoiDongId')?.addEventListener('change', function() {
+                const opt = this.options[this.selectedIndex];
+                const diaDiem = opt.getAttribute('data-diadiem');
+                if (diaDiem) {
+                    document.getElementById('editDiaDiem').value = diaDiem;
+                }
+            });
+
+            // Nút chọn nhanh ca trong modal tạo và sửa
+            document.querySelectorAll('.btn-quick-slot').forEach(btn => {
+                btn.addEventListener('click', function() {
+                    const target = this.getAttribute('data-target');
+                    const timeVal = this.getAttribute('data-time');
+                    const input = target === 'create'
+                        ? document.getElementById('inputCreateThoiGian')
+                        : document.getElementById('editThoiGian');
+                    if (!input) return;
+
+                    let datePrefix = '';
+                    if (input.value && input.value.length >= 10) {
+                        datePrefix = input.value.substring(0, 10);
+                    } else {
+                        const today = new Date();
+                        const pad = n => String(n).padStart(2, '0');
+                        datePrefix = `${today.getFullYear()}-${pad(today.getMonth() + 1)}-${pad(today.getDate())}`;
+                    }
+                    input.value = `${datePrefix}T${timeVal}`;
+                });
             });
 
             // Nút Hủy Lịch từ Drawer (chỉ khi có Admin)
@@ -832,7 +1035,7 @@
             });
 
             // ============================================
-            // ĐIỀU HƯỚNG TUẦN & VIEW TOGGLE
+            // ĐIỀU HƯỚNG TUẦN & VIEW TOGGLE & BỘ LỌC
             // ============================================
             document.getElementById('btnPrevWeek')?.addEventListener('click', function() {
                 currentMondayDate.setDate(currentMondayDate.getDate() - 7);
@@ -851,12 +1054,59 @@
 
             document.getElementById('inputJumpDate')?.addEventListener('change', function() {
                 if (this.value) {
-                    currentMondayDate = getMonday(new Date(this.value));
-                    renderCalendar();
+                    const d = parseLocalDate(this.value);
+                    if (d) {
+                        currentMondayDate = getMonday(d);
+                        renderCalendar();
+                    }
                 }
             });
 
-            document.getElementById('selectFilterHoiDong')?.addEventListener('change', renderCalendar);
+            // Bộ lọc tìm kiếm trên bảng chi tiết
+            const searchInput = document.getElementById('inputSearchTableSchedule');
+            const tableHoiDongSelect = document.getElementById('selectFilterHoiDongTable');
+
+            function filterTableView() {
+                const query = (searchInput?.value || '').toLowerCase().trim();
+                const hdId = tableHoiDongSelect?.value || '';
+                const rows = document.querySelectorAll('.table-schedule-row');
+                let visibleCount = 0;
+
+                rows.forEach(row => {
+                    const rowHd = row.getAttribute('data-hoidongid');
+                    const text = row.textContent.toLowerCase();
+
+                    const matchQuery = !query || text.includes(query);
+                    const matchHd = !hdId || String(rowHd) === String(hdId);
+
+                    if (matchQuery && matchHd) {
+                        row.classList.remove('d-none');
+                        visibleCount++;
+                    } else {
+                        row.classList.add('d-none');
+                    }
+                });
+
+                const countBadge = document.getElementById('tableFilterCount');
+                if (countBadge) {
+                    countBadge.textContent = `Hiển thị ${visibleCount} / ${rows.length} ca`;
+                }
+            }
+
+            searchInput?.addEventListener('input', filterTableView);
+
+            tableHoiDongSelect?.addEventListener('change', function() {
+                const calHd = document.getElementById('selectFilterHoiDong');
+                if (calHd) calHd.value = this.value;
+                renderCalendar();
+                filterTableView();
+            });
+
+            document.getElementById('selectFilterHoiDong')?.addEventListener('change', function() {
+                if (tableHoiDongSelect) tableHoiDongSelect.value = this.value;
+                renderCalendar();
+                filterTableView();
+            });
 
             // Chuyển đổi qua lại giữa Lịch Tuần và Bảng Danh Sách
             const btnCal = document.getElementById('btnToggleCalendarView');
@@ -880,6 +1130,7 @@
 
             // Khởi chạy render lần đầu
             renderCalendar();
+            filterTableView();
         })();
     </script>
 </body>

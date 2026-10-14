@@ -95,15 +95,37 @@ public class AdminLichBaoVeController {
         return "redirect:/admin/lich-bao-ve";
     }
 
+    @PostMapping("/api/update/{id}")
+    @PreAuthorize("hasAnyAuthority('ROLE_ADMIN', 'ADMIN')")
+    @ResponseBody
+    public ResponseEntity<?> updateApi(@PathVariable("id") Integer id,
+                                       @RequestParam(value = "hoiDongId", required = false) Integer hoiDongId,
+                                       @RequestParam("thoiGian") @DateTimeFormat(iso = DateTimeFormat.ISO.DATE_TIME) LocalDateTime thoiGian,
+                                       @RequestParam(value = "diaDiem", required = false) String diaDiem,
+                                       @RequestParam(value = "ghiChu", required = false) String ghiChu) {
+        Map<String, Object> res = new HashMap<>();
+        try {
+            lichBaoVeService.capNhatLich(id, hoiDongId, thoiGian, diaDiem, ghiChu);
+            res.put("success", true);
+            res.put("message", "Cập nhật lịch bảo vệ thành công!");
+            return ResponseEntity.ok(res);
+        } catch (Exception e) {
+            res.put("success", false);
+            res.put("message", "Lỗi: " + e.getMessage());
+            return ResponseEntity.badRequest().body(res);
+        }
+    }
+
     @PostMapping("/update/{id}")
     @PreAuthorize("hasAnyAuthority('ROLE_ADMIN', 'ADMIN')")
     public String update(@PathVariable("id") Integer id,
+                         @RequestParam(value = "hoiDongId", required = false) Integer hoiDongId,
                          @RequestParam("thoiGian") @DateTimeFormat(iso = DateTimeFormat.ISO.DATE_TIME) LocalDateTime thoiGian,
                          @RequestParam(value = "diaDiem", required = false) String diaDiem,
                          @RequestParam(value = "ghiChu", required = false) String ghiChu,
                          RedirectAttributes redirectAttributes) {
         try {
-            lichBaoVeService.capNhatLich(id, thoiGian, diaDiem, ghiChu);
+            lichBaoVeService.capNhatLich(id, hoiDongId, thoiGian, diaDiem, ghiChu);
             redirectAttributes.addFlashAttribute("successMessage", "Cập nhật lịch bảo vệ thành công!");
         } catch (Exception e) {
             redirectAttributes.addFlashAttribute("errorMessage", "Lỗi: " + e.getMessage());

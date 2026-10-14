@@ -45,12 +45,14 @@ public class AdminKetQuaController {
     @PostMapping("/nhap-diem")
     public String nhapDiem(@RequestParam("lichBaoVeId") Integer lichBaoVeId,
                            @RequestParam("diem") BigDecimal diem,
+                           @RequestParam(value = "diemHuongDan", required = false) BigDecimal diemHuongDan,
+                           @RequestParam(value = "diemPhanBien", required = false) BigDecimal diemPhanBien,
                            @RequestParam(value = "nhanXet", required = false) String nhanXet,
                            @RequestParam(value = "fileKetQua", required = false) String fileKetQua,
                            RedirectAttributes redirectAttributes) {
         try {
-            ketQuaBaoVeService.luuKetQua(lichBaoVeId, diem, nhanXet, fileKetQua);
-            redirectAttributes.addFlashAttribute("successMessage", "Lưu điểm và kết quả bảo vệ thành công!");
+            ketQuaBaoVeService.luuKetQua(lichBaoVeId, diemHuongDan, diemPhanBien, diem, nhanXet, fileKetQua);
+            redirectAttributes.addFlashAttribute("successMessage", "Lưu điểm và tính điểm trung bình tốt nghiệp thành công!");
         } catch (IllegalArgumentException e) {
             redirectAttributes.addFlashAttribute("errorMessage", e.getMessage());
         } catch (Exception e) {

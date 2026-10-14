@@ -4,6 +4,7 @@ import com.hyx.quanlydoan.dto.GiangVienDto;
 import com.hyx.quanlydoan.dto.HoiDongDto;
 import com.hyx.quanlydoan.service.GiangVienService;
 import com.hyx.quanlydoan.service.HoiDongService;
+import com.hyx.quanlydoan.util.PaginationUtil;
 import jakarta.validation.Valid;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
@@ -26,11 +27,14 @@ public class AdminHoiDongController {
     }
 
     @GetMapping
-    public String index(Model model) {
-        List<HoiDongDto> hoiDongList = hoiDongService.getAllHoiDong();
+    public String index(Model model,
+                        @RequestParam(value = "page", defaultValue = "1") Integer page) {
+        List<HoiDongDto> allList = hoiDongService.getAllHoiDong();
         List<GiangVienDto> giangVienList = giangVienService.getAllGiangVien();
 
-        model.addAttribute("hoiDongList", hoiDongList);
+        List<HoiDongDto> pagedList = PaginationUtil.paginate(allList, page, 4, model);
+
+        model.addAttribute("hoiDongList", pagedList);
         model.addAttribute("giangVienList", giangVienList);
 
         if (!model.containsAttribute("newHoiDong")) {
