@@ -10,6 +10,9 @@ import org.springframework.ui.Model;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.RequestMapping;
 
+import org.springframework.web.bind.annotation.RequestParam;
+import com.hyx.quanlydoan.util.PaginationUtil;
+
 import java.util.*;
 import java.util.stream.Collectors;
 
@@ -45,7 +48,8 @@ public class AdminDashboardController {
     }
 
     @GetMapping("/dashboard")
-    public String dashboard(Model model, Authentication auth) {
+    public String dashboard(@RequestParam(value = "page", defaultValue = "1") Integer page,
+                            Model model, Authentication auth) {
         String loggedUsername = (auth != null) ? auth.getName() : "Quản trị viên";
         model.addAttribute("username", loggedUsername);
         
@@ -73,10 +77,24 @@ public class AdminDashboardController {
         List<PhanBien> allPhanBien = phanBienRepository.findAll();
 
         // 2. Thống kê tiến độ các giai đoạn đồ án thực tế
-        long proposalCount = allDeTai.stream().filter(d -> "CHO_DUYET".equalsIgnoreCase(d.getTrangThai())).count();
-        long developmentCount = allDeTai.stream().filter(d -> "DANG_THUC_HIEN".equalsIgnoreCase(d.getTrangThai()) || "DA_DUYET".equalsIgnoreCase(d.getTrangThai())).count();
-        long reviewCount = allHoSo.stream().filter(h -> "DA_PHAN_BIEN".equalsIgnoreCase(h.getTrangThai()) || "CAN_CHINH_SUA".equalsIgnoreCase(h.getTrangThai())).count();
-        long defenseReadyCount = allLich.size() > 0 ? allLich.size() : allHoSo.stream().filter(h -> "DA_DUYET".equalsIgnoreCase(h.getTrangThai()) || "HOAN_THANH".equalsIgnoreCase(h.getTrangThai())).count();
+        long proposalCount = allDeTai.stream()
+                .filter(d -> "CHO_DUYET".equalsIgnoreCase(d.getTrangThai()) || "MOI_TAO".equalsIgnoreCase(d.getTrangThai()))
+                .count();
+        long developmentCount = allDeTai.stream()
+                .filter(d -> "DANG_THUC_HIEN".equalsIgnoreCase(d.getTrangThai())
+                        || "DA_DUYET".equalsIgnoreCase(d.getTrangThai())
+                        || "DA_DANG_KY".equalsIgnoreCase(d.getTrangThai()))
+                .count();
+        long reviewCount = allHoSo.stream()
+                .filter(h -> "DANG_PHAN_BIEN".equalsIgnoreCase(h.getTrangThai())
+                        || "DA_PHAN_BIEN".equalsIgnoreCase(h.getTrangThai())
+                        || "YEU_CAU_CHINH_SUA".equalsIgnoreCase(h.getTrangThai()))
+                .count();
+        long defenseReadyCount = allLich.size() > 0
+                ? allLich.size()
+                : allHoSo.stream().filter(h -> "DA_PHAN_BIEN".equalsIgnoreCase(h.getTrangThai())
+                        || "CHO_BAO_VE".equalsIgnoreCase(h.getTrangThai())
+                        || "HOAN_THANH".equalsIgnoreCase(h.getTrangThai())).count();
         long completedCount = allDeTai.stream().filter(d -> "HOAN_THANH".equalsIgnoreCase(d.getTrangThai())).count();
 
         model.addAttribute("proposalCount", proposalCount);
@@ -86,12 +104,14 @@ public class AdminDashboardController {
 
         long totalPipeline = allDeTai.size() > 0 ? allDeTai.size() : (proposalCount + developmentCount + reviewCount + defenseReadyCount);
         long onPlan = developmentCount + defenseReadyCount + completedCount;
-        long onPlanPercent = totalPipeline > 0 ? Math.round((double) onPlan * 100 / totalPipeline) : 0;
+        long onPlanPercent = totalPipeline > 0 ? Math.min(100, Math.round((double) onPlan * 100 / totalPipeline)) : 0;
         model.addAttribute("onPlanPercent", onPlanPercent);
 
         // 3. Nhiệm vụ học vụ cần xử lý thực tế
         long deTaiChoDuyetCount = proposalCount;
-        long hoSoChoDuyetCount = allHoSo.stream().filter(h -> "CHO_DUYET".equalsIgnoreCase(h.getTrangThai()) || "CAN_CHINH_SUA".equalsIgnoreCase(h.getTrangThai())).count();
+        long hoSoChoDuyetCount = allHoSo.stream()
+                .filter(h -> "CHO_DUYET".equalsIgnoreCase(h.getTrangThai()) || "YEU_CAU_CHINH_SUA".equalsIgnoreCase(h.getTrangThai()))
+                .count();
         long phanBienChuaChamCount = allPhanBien.stream().filter(pb -> pb.getDiem() == null).count();
 
         model.addAttribute("deTaiChoDuyetCount", deTaiChoDuyetCount);
@@ -109,7 +129,10 @@ public class AdminDashboardController {
             }
         }
         model.addAttribute("deTaiSinhVienMap", deTaiSinhVienMap);
-        model.addAttribute("danhSachDeTai", allDeTai);
+
+        // Phân trang 5 đề tài / trang cho bảng danh sách đề tài ở Dashboard
+        List<DeTai> pagedDeTai = PaginationUtil.paginate(allDeTai, page, 5, model);
+        model.addAttribute("danhSachDeTai", pagedDeTai);
 
         return "admin/dashboard";
     }

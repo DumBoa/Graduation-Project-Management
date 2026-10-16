@@ -32,13 +32,9 @@
             </div>
             
             <div class="d-flex align-items-center gap-3">
-                <div class="d-flex align-items-center gap-2">
-                    <span class="small fw-semibold text-dark">Kỳ học:</span>
-                    <select class="period-select">
-                        <option value="hk2-2025">Học kỳ II (2025 - 2026)</option>
-                        <option value="hk1-2025">Học kỳ I (2025 - 2026)</option>
-                    </select>
-                </div>
+                <span class="badge bg-white text-secondary border px-3 py-2 fw-medium">
+                    <i class="bi bi-calendar3 me-1 text-primary"></i> Học kỳ II (2025 - 2026)
+                </span>
                 <a th:href="@{/admin/phan-bien}" class="btn-academic-primary">
                     <i class="bi bi-person-check-fill me-1"></i> Phân công phản biện
                 </a>
@@ -346,16 +342,17 @@
                                 <span class="text-secondary" th:text="${dt.giangVienHuongDan != null ? dt.giangVienHuongDan.hoTen : 'Chưa phân công'}">GVHD</span>
                             </td>
                             <td>
-                                <span th:if="${dt.trangThai == 'CHO_DUYET'}" class="badge bg-warning-subtle text-warning-emphasis border border-warning-subtle">Chờ duyệt</span>
+                                <span th:if="${dt.trangThai == 'CHO_DUYET' or dt.trangThai == 'MOI_TAO'}" class="badge bg-warning-subtle text-warning-emphasis border border-warning-subtle">Chờ duyệt</span>
                                 <span th:if="${dt.trangThai == 'DA_DUYET'}" class="badge bg-info-subtle text-info-emphasis border border-info-subtle">Đã duyệt</span>
+                                <span th:if="${dt.trangThai == 'DA_DANG_KY'}" class="badge bg-primary-subtle text-primary border border-primary-subtle">Đã đăng ký</span>
                                 <span th:if="${dt.trangThai == 'DANG_THUC_HIEN'}" class="badge bg-primary-subtle text-primary border border-primary-subtle">Đang thực hiện</span>
                                 <span th:if="${dt.trangThai == 'HOAN_THANH'}" class="badge bg-success-subtle text-success border border-success-subtle">Hoàn thành</span>
                                 <span th:if="${dt.trangThai == 'TU_CHOI'}" class="badge bg-danger-subtle text-danger border border-danger-subtle">Từ chối</span>
                             </td>
                             <td>
-                                <span th:if="${dt.trangThai == 'CHO_DUYET'}" class="text-dark small">Phê duyệt đề cương</span>
+                                <span th:if="${dt.trangThai == 'CHO_DUYET' or dt.trangThai == 'MOI_TAO'}" class="text-dark small">Phê duyệt đề cương</span>
                                 <span th:if="${dt.trangThai == 'DA_DUYET'}" class="text-dark small">Chờ sinh viên đăng ký</span>
-                                <span th:if="${dt.trangThai == 'DANG_THUC_HIEN'}" class="text-dark small">Kiểm tra tiến độ & nộp báo cáo</span>
+                                <span th:if="${dt.trangThai == 'DA_DANG_KY' or dt.trangThai == 'DANG_THUC_HIEN'}" class="text-dark small">Kiểm tra tiến độ & nộp báo cáo</span>
                                 <span th:if="${dt.trangThai == 'HOAN_THANH'}" class="text-dark small">Đã bảo vệ xong</span>
                                 <span th:if="${dt.trangThai == 'TU_CHOI'}" class="text-muted small">Cần chỉnh sửa đề cương</span>
                             </td>
@@ -363,10 +360,10 @@
                                 <span th:if="${dt.trangThai == 'HOAN_THANH'}" class="status-dot on-track">
                                     <span class="dot"></span> Hoàn thành
                                 </span>
-                                <span th:if="${dt.trangThai == 'DANG_THUC_HIEN'}" class="status-dot on-track">
+                                <span th:if="${dt.trangThai == 'DA_DANG_KY' or dt.trangThai == 'DANG_THUC_HIEN'}" class="status-dot on-track">
                                     <span class="dot"></span> Đúng hạn
                                 </span>
-                                <span th:if="${dt.trangThai == 'CHO_DUYET'}" class="status-dot in-review">
+                                <span th:if="${dt.trangThai == 'CHO_DUYET' or dt.trangThai == 'MOI_TAO'}" class="status-dot in-review">
                                     <span class="dot"></span> Chờ duyệt
                                 </span>
                                 <span th:if="${dt.trangThai == 'DA_DUYET'}" class="status-dot in-review">
@@ -392,6 +389,33 @@
                         </tr>
                     </tbody>
                 </table>
+            </div>
+
+            <!-- Phân trang 5 đề tài / trang -->
+            <div th:if="${totalItems > 0}" class="d-flex flex-wrap align-items-center justify-content-between py-2 px-3 bg-white border-top gap-2" style="font-size: 0.8125rem;">
+                <div class="text-muted">
+                    Hiển thị <span class="fw-bold text-dark" th:text="${(currentPage - 1) * pageSize + 1}">1</span>
+                    - <span class="fw-bold text-dark" th:text="${T(java.lang.Math).min(currentPage * pageSize, totalItems)}">5</span>
+                    trên tổng số <span class="fw-bold text-dark" th:text="${totalItems}">10</span> đề tài
+                </div>
+                <nav th:if="${totalPages > 1}" aria-label="Page navigation">
+                    <ul class="pagination pagination-sm m-0">
+                        <li class="page-item" th:classappend="${currentPage == 1} ? 'disabled'">
+                            <a class="page-link" th:href="@{/admin/dashboard(page=${currentPage - 1})}">
+                                <i class="bi bi-chevron-left"></i>
+                            </a>
+                        </li>
+                        <li th:each="p : ${#numbers.sequence(1, totalPages)}"
+                            class="page-item" th:classappend="${p == currentPage} ? 'active'">
+                            <a class="page-link" th:text="${p}" th:href="@{/admin/dashboard(page=${p})}">1</a>
+                        </li>
+                        <li class="page-item" th:classappend="${currentPage == totalPages} ? 'disabled'">
+                            <a class="page-link" th:href="@{/admin/dashboard(page=${currentPage + 1})}">
+                                <i class="bi bi-chevron-right"></i>
+                            </a>
+                        </li>
+                    </ul>
+                </nav>
             </div>
         </div>
 
