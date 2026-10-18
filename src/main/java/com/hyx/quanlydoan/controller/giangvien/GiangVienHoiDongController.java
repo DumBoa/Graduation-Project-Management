@@ -96,6 +96,8 @@ public class GiangVienHoiDongController {
     public String nhapDiem(@RequestParam("lichBaoVeId") Integer lichBaoVeId,
                            @RequestParam("hoiDongId") Integer hoiDongId,
                            @RequestParam("diem") BigDecimal diem,
+                           @RequestParam(value = "diemHuongDan", required = false) BigDecimal diemHuongDan,
+                           @RequestParam(value = "diemPhanBien", required = false) BigDecimal diemPhanBien,
                            @RequestParam(value = "nhanXet", required = false) String nhanXet,
                            @RequestParam(value = "fileKetQua", required = false) String fileKetQua,
                            Authentication auth,
@@ -126,8 +128,8 @@ public class GiangVienHoiDongController {
         }
 
         try {
-            ketQuaBaoVeService.luuKetQua(lichBaoVeId, diem, nhanXet, fileKetQua);
-            redirectAttributes.addFlashAttribute("successMessage", "Lưu điểm và nhận xét của hội đồng bảo vệ thành công!");
+            ketQuaBaoVeService.luuKetQua(lichBaoVeId, diemHuongDan, diemPhanBien, diem, nhanXet, fileKetQua);
+            redirectAttributes.addFlashAttribute("successMessage", "Lưu điểm bảo vệ và tính điểm tổng kết ĐATN thành công!");
         } catch (IllegalArgumentException e) {
             redirectAttributes.addFlashAttribute("errorMessage", e.getMessage());
         } catch (Exception e) {

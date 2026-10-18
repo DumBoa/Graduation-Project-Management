@@ -10,6 +10,7 @@ import org.springframework.ui.Model;
 import org.springframework.web.bind.annotation.*;
 import org.springframework.web.servlet.mvc.support.RedirectAttributes;
 
+import java.math.BigDecimal;
 import java.util.List;
 import java.util.Optional;
 
@@ -49,6 +50,7 @@ public class GiangVienHoSoController {
 
     @PostMapping("/duyet/{id}")
     public String duyet(@PathVariable("id") Integer hoSoId,
+                        @RequestParam(value = "diemHuongDan", required = false) BigDecimal diemHuongDan,
                         @RequestParam(value = "ghiChu", required = false) String ghiChu,
                         Authentication auth,
                         RedirectAttributes redirectAttributes) {
@@ -61,8 +63,8 @@ public class GiangVienHoSoController {
         }
 
         try {
-            hoSoService.duyetHoSo(hoSoId, gvOpt.get().getGiangVienId(), ghiChu);
-            redirectAttributes.addFlashAttribute("successMessage", "Duyệt hồ sơ đồ án thành công! Sinh viên đủ điều kiện sang giai đoạn phản biện.");
+            hoSoService.duyetHoSo(hoSoId, gvOpt.get().getGiangVienId(), diemHuongDan, ghiChu);
+            redirectAttributes.addFlashAttribute("successMessage", "Duyệt hồ sơ và lưu điểm hướng dẫn thành công! Sinh viên đủ điều kiện sang giai đoạn phản biện.");
         } catch (Exception e) {
             redirectAttributes.addFlashAttribute("errorMessage", "Không thể duyệt hồ sơ: " + e.getMessage());
         }

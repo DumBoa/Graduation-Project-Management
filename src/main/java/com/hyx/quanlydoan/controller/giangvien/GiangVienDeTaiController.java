@@ -92,9 +92,18 @@ public class GiangVienDeTaiController {
             return "redirect:/giang-vien/de-tai";
         }
 
+        String username = auth != null ? auth.getName() : "";
+        Optional<GiangVien> gvOpt = giangVienRepository.findByTaiKhoan_TenDangNhap(username);
+        if (gvOpt.isEmpty()) {
+            redirectAttributes.addFlashAttribute("errorMessage", "Không tìm thấy hồ sơ giảng viên của bạn!");
+            return "redirect:/giang-vien/de-tai";
+        }
+
         try {
-            deTaiService.updateDeTai(id, dto);
+            deTaiService.updateDeTaiByGiangVien(id, gvOpt.get().getGiangVienId(), dto);
             redirectAttributes.addFlashAttribute("successMessage", "Cập nhật đề tài thành công!");
+        } catch (IllegalStateException | IllegalArgumentException e) {
+            redirectAttributes.addFlashAttribute("errorMessage", e.getMessage());
         } catch (Exception e) {
             redirectAttributes.addFlashAttribute("errorMessage", "Lỗi cập nhật đề tài: " + e.getMessage());
         }
@@ -103,11 +112,20 @@ public class GiangVienDeTaiController {
     }
 
     @PostMapping("/delete/{id}")
-    public String delete(@PathVariable("id") Integer id, RedirectAttributes redirectAttributes) {
+    public String delete(@PathVariable("id") Integer id,
+                         Authentication auth,
+                         RedirectAttributes redirectAttributes) {
+        String username = auth != null ? auth.getName() : "";
+        Optional<GiangVien> gvOpt = giangVienRepository.findByTaiKhoan_TenDangNhap(username);
+        if (gvOpt.isEmpty()) {
+            redirectAttributes.addFlashAttribute("errorMessage", "Không tìm thấy hồ sơ giảng viên của bạn!");
+            return "redirect:/giang-vien/de-tai";
+        }
+
         try {
-            deTaiService.deleteDeTai(id);
+            deTaiService.deleteDeTaiByGiangVien(id, gvOpt.get().getGiangVienId());
             redirectAttributes.addFlashAttribute("successMessage", "Xóa đề tài thành công!");
-        } catch (IllegalStateException e) {
+        } catch (IllegalStateException | IllegalArgumentException e) {
             redirectAttributes.addFlashAttribute("errorMessage", e.getMessage());
         } catch (Exception e) {
             redirectAttributes.addFlashAttribute("errorMessage", "Không thể xóa đề tài: " + e.getMessage());

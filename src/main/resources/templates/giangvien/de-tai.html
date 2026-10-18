@@ -114,8 +114,9 @@
                                         <i class="bi bi-file-earmark-check"></i> Duyệt bài
                                     </a>
 
-                                    <!-- Nút Sửa -->
-                                    <button type="button" class="btn btn-sm btn-outline-primary py-0 px-2" style="font-size: 0.75rem;"
+                                    <!-- Nút Sửa (chỉ khi chưa có SV đăng ký / chưa hoàn thành) -->
+                                    <button th:if="${dt.tenSinhVien == null and dt.trangThai != 'DA_DANG_KY' and dt.trangThai != 'DANG_THUC_HIEN' and dt.trangThai != 'HOAN_THANH'}"
+                                            type="button" class="btn btn-sm btn-outline-primary py-0 px-2" style="font-size: 0.75rem;"
                                             data-bs-toggle="modal" th:data-bs-target="'#modalEditDeTaiGv_' + ${dt.deTaiId}">
                                         <i class="bi bi-pencil-square"></i> Sửa
                                     </button>
@@ -142,6 +143,7 @@
                                                     <div class="row g-2 mb-3">
                                                         <div class="col-sm-6">
                                                             <label class="form-label small fw-semibold text-secondary mb-1">Mã Đề Tài</label>
+                                                            <input type="hidden" name="maDeTai" th:value="${dt.maDeTai}">
                                                             <input type="text" th:value="${dt.maDeTai}" class="form-control form-control-sm font-monospace bg-light" disabled>
                                                         </div>
                                                         <div class="col-sm-6">

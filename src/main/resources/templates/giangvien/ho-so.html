@@ -61,7 +61,8 @@
                             <th style="min-width: 250px;">Đề Tài Đăng Ký</th>
                             <th style="width: 120px; text-align: center;">Loại</th>
                             <th style="min-width: 200px;">Tài Liệu / Link Drive</th>
-                            <th style="width: 140px; text-align: center;">Trạng Thái</th>
+                            <th style="width: 130px; text-align: center;">Trạng Thái</th>
+                            <th style="width: 110px; text-align: center;">Điểm HD</th>
                             <th style="width: 170px; text-align: right;">Thao Tác</th>
                         </tr>
                     </thead>
@@ -109,6 +110,10 @@
                                     <i class="bi bi-exclamation-triangle me-1"></i> Yêu cầu sửa
                                 </span>
                             </td>
+                            <td style="text-align: center;">
+                                <strong th:if="${hs.diemHuongDan != null}" class="font-monospace text-primary fs-6" th:text="${hs.diemHuongDan}">8.5</strong>
+                                <span th:unless="${hs.diemHuongDan != null}" class="text-muted small fst-italic">--</span>
+                            </td>
                             <td style="text-align: right;">
                                 <div class="d-inline-flex gap-1">
                                     <!-- Nút Duyệt Hồ Sơ (UC6.4) -->
@@ -133,7 +138,7 @@
                                             <form th:action="@{'/giang-vien/ho-so/duyet/' + ${hs.hoSoId}}" method="post">
                                                 <div class="modal-header py-2 px-3 border-bottom">
                                                     <h5 class="modal-title fs-6 fw-bold text-success">
-                                                        <i class="bi bi-check-circle-fill me-1"></i> Duyệt Hồ Sơ Đồ Án Tốt Nghiệp
+                                                        <i class="bi bi-check-circle-fill me-1"></i> Duyệt Hồ Sơ & Chấm Điểm Hướng Dẫn
                                                     </h5>
                                                     <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
                                                 </div>
@@ -141,6 +146,16 @@
                                                     <p class="small text-secondary mb-2">
                                                         Xác nhận phê duyệt hồ sơ đồ án của sinh viên <strong class="text-dark" th:text="${hs.tenSinhVien}">Lê Quang C</strong> để đủ điều kiện chuyển sang phân công giảng viên phản biện.
                                                     </p>
+                                                    <div class="mb-3">
+                                                        <label class="form-label small fw-semibold text-secondary mb-1">
+                                                            Điểm hướng dẫn (thang điểm 10) <span class="text-danger">*</span>
+                                                        </label>
+                                                        <input type="number" name="diemHuongDan" step="0.1" min="0" max="10" th:value="${hs.diemHuongDan}"
+                                                               class="form-control form-control-sm font-monospace fw-bold" placeholder="VD: 8.5" required>
+                                                        <div class="form-text" style="font-size: 0.72rem;">
+                                                            <i class="bi bi-info-circle me-1"></i> Điểm do GVHD chấm sẽ cấu thành 1/3 điểm tổng kết ĐATN của sinh viên theo quy chế đào tạo.
+                                                        </div>
+                                                    </div>
                                                     <div class="mb-2">
                                                         <label class="form-label small fw-semibold text-secondary mb-1">Nhận xét / Ghi chú phê duyệt</label>
                                                         <textarea name="ghiChu" rows="3" class="form-control form-control-sm" placeholder="Ví dụ: Báo cáo đạt yêu cầu tiến độ, đồng ý cho bảo vệ..."></textarea>
@@ -148,7 +163,7 @@
                                                 </div>
                                                 <div class="modal-footer py-2 px-3 bg-light border-top">
                                                     <button type="button" class="btn-enterprise-secondary" data-bs-dismiss="modal">Đóng</button>
-                                                    <button type="submit" class="btn btn-sm btn-success py-1 px-3 fw-semibold">Phê duyệt hồ sơ</button>
+                                                    <button type="submit" class="btn btn-sm btn-success py-1 px-3 fw-semibold">Xác nhận duyệt & Lưu điểm</button>
                                                 </div>
                                             </form>
                                         </div>
