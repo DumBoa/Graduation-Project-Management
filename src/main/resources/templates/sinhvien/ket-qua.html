@@ -46,25 +46,45 @@
                     <p class="text-secondary small mb-3">Mã đề tài: <span class="font-monospace fw-bold text-primary" th:text="${ketQua.maDeTai}">DT001</span></p>
 
                     <div class="row g-3 justify-content-center mt-2">
-                        <div class="col-sm-3">
-                            <div class="p-3 bg-white border rounded-2">
-                                <span class="text-secondary small d-block">Điểm Phản Biện</span>
-                                <strong class="fs-4 font-monospace text-primary" th:text="${ketQua.diemPhanBien != null ? ketQua.diemPhanBien : 'N/A'}">8.5</strong>
+                        <div class="col-sm-6 col-md-2">
+                            <div class="p-3 bg-white border rounded-2 h-100 shadow-xs">
+                                <span class="text-secondary small d-block">1. Điểm Hướng Dẫn</span>
+                                <strong class="fs-4 font-monospace text-primary" th:text="${ketQua.diemHuongDan != null ? ketQua.diemHuongDan : 'N/A'}">8.5</strong>
+                                <small class="d-block text-muted" style="font-size: 0.68rem;">GVHD chấm</small>
                             </div>
                         </div>
-                        <div class="col-sm-3">
-                            <div class="p-3 bg-white border rounded-2">
-                                <span class="text-secondary small d-block">Điểm Hội Đồng</span>
-                                <strong class="fs-4 font-monospace text-success" th:text="${ketQua.diem}">9.0</strong>
+                        <div class="col-sm-6 col-md-2">
+                            <div class="p-3 bg-white border rounded-2 h-100 shadow-xs">
+                                <span class="text-secondary small d-block">2. Điểm Phản Biện</span>
+                                <strong class="fs-4 font-monospace text-secondary" th:text="${ketQua.diemPhanBien != null ? ketQua.diemPhanBien : 'N/A'}">8.0</strong>
+                                <small class="d-block text-muted" style="font-size: 0.68rem;">GVPB chấm</small>
                             </div>
                         </div>
-                        <div class="col-sm-3">
-                            <div class="p-3 bg-white border rounded-2">
+                        <div class="col-sm-6 col-md-2">
+                            <div class="p-3 bg-white border rounded-2 h-100 shadow-xs">
+                                <span class="text-secondary small d-block">3. Điểm Hội Đồng</span>
+                                <strong class="fs-4 font-monospace text-dark" th:text="${ketQua.diemHoiDong != null ? ketQua.diemHoiDong : 'N/A'}">9.0</strong>
+                                <small class="d-block text-muted" style="font-size: 0.68rem;">Hội đồng chấm</small>
+                            </div>
+                        </div>
+                        <div class="col-sm-6 col-md-3">
+                            <div class="p-3 bg-success-subtle border border-success-subtle rounded-2 h-100 shadow-xs">
+                                <span class="text-success-emphasis small d-block fw-semibold">Điểm ĐATN (Trung Bình)</span>
+                                <strong class="fs-3 font-monospace text-success fw-bold" th:text="${ketQua.diem}">8.50</strong>
+                                <small class="d-block text-success-emphasis" style="font-size: 0.68rem;">TB cộng 3 đầu điểm</small>
+                            </div>
+                        </div>
+                        <div class="col-sm-6 col-md-2">
+                            <div class="p-3 bg-white border rounded-2 h-100 shadow-xs">
                                 <span class="text-secondary small d-block">Kết Luận Chung</span>
                                 <strong th:if="${ketQua.ketQua == 'DAT'}" class="fs-4 text-success">ĐẠT</strong>
                                 <strong th:unless="${ketQua.ketQua == 'DAT'}" class="fs-4 text-danger">KHÔNG ĐẠT</strong>
+                                <small class="d-block text-muted" style="font-size: 0.68rem;" th:text="${ketQua.xepLoai}">Xuất sắc</small>
                             </div>
                         </div>
+                    </div>
+                    <div class="mt-3 text-muted" style="font-size: 0.75rem;">
+                        <i class="bi bi-info-circle me-1 text-primary"></i> Quy chế đào tạo: <strong>Điểm ĐATN = (Điểm Hướng Dẫn + Điểm Phản Biện + Điểm Hội Đồng) / 3</strong>
                     </div>
                 </div>
             </div>

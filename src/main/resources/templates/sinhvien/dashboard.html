@@ -52,7 +52,11 @@
                             <i class="bi bi-journal-bookmark text-primary"></i>
                             <span>Đề Tài Tốt Nghiệp Đang Đăng Ký</span>
                         </h2>
-                        <span th:if="${hoSoHienTai != null}" class="status-pill status-approved">Hồ sơ hợp lệ</span>
+                        <span th:if="${hoSoHienTai != null}" class="status-pill"
+                              th:classappend="${hoSoHienTai.trangThai == 'HOAN_THANH' or hoSoHienTai.trangThai == 'DA_DUYET' or hoSoHienTai.trangThai == 'DA_PHAN_BIEN'} ? 'status-approved' : (${hoSoHienTai.trangThai == 'YEU_CAU_CHINH_SUA' or hoSoHienTai.trangThai == 'KHONG_DAT'} ? 'status-danger' : 'status-pending')"
+                              th:text="${hoSoHienTai.trangThai == 'CHO_DUYET' ? 'Chờ GVHD duyệt' : (hoSoHienTai.trangThai == 'YEU_CAU_CHINH_SUA' ? 'Yêu cầu chỉnh sửa' : (hoSoHienTai.trangThai == 'DA_DUYET' ? 'Đã duyệt hồ sơ' : (hoSoHienTai.trangThai == 'DANG_PHAN_BIEN' ? 'Đang phản biện' : (hoSoHienTai.trangThai == 'DA_PHAN_BIEN' ? 'Đã phản biện' : (hoSoHienTai.trangThai == 'CHO_BAO_VE' ? 'Chờ bảo vệ' : (hoSoHienTai.trangThai == 'HOAN_THANH' ? 'Hoàn thành' : (hoSoHienTai.trangThai == 'KHONG_DAT' ? 'Không đạt' : hoSoHienTai.trangThai)))))))}">
+                            Trạng thái
+                        </span>
                     </div>
                     <div class="enterprise-card-body">
                         <!-- Case: Chưa có hồ sơ -->
@@ -64,13 +68,22 @@
                         </div>
 
                         <!-- Case: Đã có hồ sơ -->
-                        <div th:if="${hoSoHienTai != null}">
+                        <div th:if="${hoSoHienTai != null}"
+                             th:with="hasFile=${hoSoHienTai.filePath != null and hoSoHienTai.filePath != ''},
+                                      st=${hoSoHienTai.trangThai},
+                                      passedAdvisor=${st == 'DA_DUYET' or st == 'DANG_PHAN_BIEN' or st == 'DA_PHAN_BIEN' or st == 'CHO_BAO_VE' or st == 'HOAN_THANH' or st == 'KHONG_DAT'},
+                                      passedReview=${st == 'DA_PHAN_BIEN' or st == 'CHO_BAO_VE' or st == 'HOAN_THANH' or st == 'KHONG_DAT'},
+                                      doneDefense=${st == 'HOAN_THANH' or st == 'KHONG_DAT' or ketQua != null}">
                             <div class="mb-3">
                                 <div class="text-uppercase text-muted" style="font-size: 0.7rem; font-weight: 600;">Tên đề tài chính thức</div>
-                                <h3 class="fw-bold text-dark mb-1" style="font-size: 1.1rem;" th:text="${hoSoHienTai.deTai.tenDeTai}">Xây dựng hệ thống quản lý đồ án và hội đồng bảo vệ tốt nghiệp</h3>
+                                <h3 class="fw-bold text-dark mb-1" style="font-size: 1.1rem;"
+                                    th:text="${hoSoHienTai.deTai != null ? hoSoHienTai.deTai.tenDeTai : 'Chưa gán đề tài'}">Tên đề tài</h3>
                                 <div class="small text-secondary">
-                                    Cán bộ hướng dẫn: <strong class="text-primary" th:text="${hoSoHienTai.deTai.giangVienHuongDan.hoTen}">TS. Nguyễn Văn A</strong>
-                                    &bull; Lĩnh vực: <span th:text="${hoSoHienTai.deTai.linhVuc}">Công nghệ phần mềm</span>
+                                    Cán bộ hướng dẫn:
+                                    <strong class="text-primary"
+                                            th:text="${hoSoHienTai.deTai != null and hoSoHienTai.deTai.giangVienHuongDan != null ? hoSoHienTai.deTai.giangVienHuongDan.hoTen : 'Chưa phân công'}">TS. Nguyễn Văn A</strong>
+                                    &bull; Lĩnh vực:
+                                    <span th:text="${hoSoHienTai.deTai != null and hoSoHienTai.deTai.linhVuc != null ? hoSoHienTai.deTai.linhVuc : 'Chưa phân loại'}">Công nghệ phần mềm</span>
                                 </div>
                             </div>
 
@@ -79,23 +92,35 @@
                                 <div class="d-flex align-items-center gap-2 mb-1">
                                     <i class="bi bi-calendar2-check-fill text-primary"></i>
                                     <strong class="text-primary" style="font-size: 0.9rem;">Lịch Bảo Vệ Đồ Án Chính Thức</strong>
-                                    <span class="status-pill status-scheduled ms-auto">Đã lên lịch</span>
+                                    <span class="status-pill status-scheduled ms-auto"
+                                          th:text="${doneDefense ? 'Đã hoàn thành' : 'Đã lên lịch'}">Đã lên lịch</span>
                                 </div>
                                 <div class="small text-dark">
-                                    Thời gian: <strong th:text="${#temporals.format(lichBaoVe.thoiGian, 'HH:mm - dd/MM/yyyy')}">08:30 - 15/06/2026</strong>
-                                    &bull; Địa điểm: <strong th:text="${lichBaoVe.diaDiem}">P.402 Nhà A1</strong>
-                                    &bull; Hội đồng: <strong th:text="${lichBaoVe.hoiDong.tenHoiDong}">Hội đồng Bảo vệ 01</strong>
+                                    Thời gian: <strong th:text="${lichBaoVe.thoiGian != null ? #temporals.format(lichBaoVe.thoiGian, 'HH:mm - dd/MM/yyyy') : 'Chưa ấn định'}">08:30 - 15/06/2026</strong>
+                                    &bull; Địa điểm: <strong th:text="${lichBaoVe.diaDiem != null ? lichBaoVe.diaDiem : 'Chưa xếp phòng'}">P.402 Nhà A1</strong>
+                                    &bull; Hội đồng: <strong th:text="${lichBaoVe.hoiDong != null ? lichBaoVe.hoiDong.tenHoiDong : 'Chưa phân hội đồng'}">Hội đồng Bảo vệ 01</strong>
                                 </div>
                             </div>
 
-                            <!-- Quy trình 4 bước đồ án của sinh viên -->
+                            <!-- Quy trình 4 bước đồ án động theo trạng thái thực tế -->
                             <div class="p-3 bg-white border rounded-2">
-                                <div class="small fw-bold text-uppercase text-muted mb-2" style="font-size: 0.7rem;">Tiến trình thực hiện</div>
-                                <div class="d-flex justify-content-between text-center" style="font-size: 0.75rem;">
-                                    <div class="text-success fw-semibold"><i class="bi bi-check-circle-fill"></i> Đăng ký ĐT</div>
-                                    <div class="text-success fw-semibold"><i class="bi bi-check-circle-fill"></i> Nộp báo cáo</div>
-                                    <div class="text-primary fw-semibold"><i class="bi bi-arrow-repeat"></i> Phản biện</div>
-                                    <div class="text-muted"><i class="bi bi-circle"></i> Ra Hội đồng</div>
+                                <div class="small fw-bold text-uppercase text-muted mb-2" style="font-size: 0.7rem;">Tiến trình thực hiện thực tế</div>
+                                <div class="d-flex justify-content-between text-center flex-wrap gap-2" style="font-size: 0.78rem;">
+                                    <div class="text-success fw-semibold">
+                                        <i class="bi bi-check-circle-fill"></i> 1. Đăng ký ĐT
+                                    </div>
+                                    <div th:class="${passedAdvisor ? 'text-success fw-semibold' : (hasFile ? 'text-primary fw-semibold' : 'text-warning fw-semibold')}">
+                                        <i class="bi" th:classappend="${passedAdvisor ? 'bi-check-circle-fill' : (hasFile ? 'bi-arrow-repeat' : 'bi-circle')}"></i>
+                                        2. Nộp &amp; Duyệt hồ sơ
+                                    </div>
+                                    <div th:class="${passedReview ? 'text-success fw-semibold' : (st == 'DANG_PHAN_BIEN' ? 'text-primary fw-semibold' : 'text-muted')}">
+                                        <i class="bi" th:classappend="${passedReview ? 'bi-check-circle-fill' : (st == 'DANG_PHAN_BIEN' ? 'bi-arrow-repeat' : 'bi-circle')}"></i>
+                                        3. Phản biện
+                                    </div>
+                                    <div th:class="${doneDefense ? (st == 'KHONG_DAT' ? 'text-danger fw-semibold' : 'text-success fw-semibold') : (lichBaoVe != null or st == 'CHO_BAO_VE' ? 'text-primary fw-semibold' : 'text-muted')}">
+                                        <i class="bi" th:classappend="${doneDefense ? (st == 'KHONG_DAT' ? 'bi-x-circle-fill' : 'bi-check-circle-fill') : (lichBaoVe != null or st == 'CHO_BAO_VE' ? 'bi-arrow-repeat' : 'bi-circle')}"></i>
+                                        4. Bảo vệ &amp; Kết quả
+                                    </div>
                                 </div>
                             </div>
                         </div>
@@ -125,8 +150,8 @@
                             <span class="fw-semibold text-dark" th:text="${sinhVien.hoTen}">Lê Quang C</span>
                         </div>
                         <div class="mb-2">
-                            <small class="text-muted d-block" style="font-size: 0.7rem; text-transform: uppercase;">Lớp & Khoa</small>
-                            <span class="fw-semibold text-dark" th:text="${sinhVien.lop} + ' &bull; ' + (${sinhVien.khoaBoMon != null ? sinhVien.khoaBoMon.maKhoa : 'CNTT'})">CNTT-K15 &bull; CNTT</span>
+                            <small class="text-muted d-block" style="font-size: 0.7rem; text-transform: uppercase;">Lớp &amp; Khoa</small>
+                            <span class="fw-semibold text-dark" th:text="${sinhVien.lop} + ' • ' + (${sinhVien.khoaBoMon != null ? sinhVien.khoaBoMon.maKhoa : 'CNTT'})">CNTT-K15 • CNTT</span>
                         </div>
                         <div>
                             <small class="text-muted d-block" style="font-size: 0.7rem; text-transform: uppercase;">Email sinh viên</small>
@@ -135,43 +160,41 @@
                     </div>
                 </div>
 
-                <!-- Các Mốc Thời Gian Quan Trọng -->
+                <!-- Tóm tắt Điểm & Hồ sơ thực tế -->
                 <div class="enterprise-card">
                     <div class="enterprise-card-header">
                         <h3 class="enterprise-card-title">
-                            <i class="bi bi-calendar-event text-secondary"></i>
-                            <span>Mốc Thời Gian Đồ Án</span>
+                            <i class="bi bi-award text-primary"></i>
+                            <span>Tổng Hợp Kết Quả</span>
                         </h3>
                     </div>
                     <div class="enterprise-card-body p-0">
                         <ul class="widget-list">
                             <li class="widget-item">
-                                <div class="widget-icon-box bg-light text-muted">
-                                    <i class="bi bi-flag"></i>
+                                <div class="widget-icon-box bg-light text-primary">
+                                    <i class="bi bi-file-earmark-check"></i>
                                 </div>
                                 <div class="widget-content">
-                                    <div class="widget-title">Hạn nộp bản thảo đồ án</div>
-                                    <div class="widget-meta">Ngày 15/05/2026 &bull; Bắt buộc</div>
+                                    <div class="widget-title">Điểm Hướng Dẫn</div>
+                                    <div class="widget-meta" th:text="${hoSoHienTai != null and hoSoHienTai.diemHuongDan != null ? hoSoHienTai.diemHuongDan + ' / 10' : 'Chưa chấm'}">Chưa chấm</div>
                                 </div>
                             </li>
-
                             <li class="widget-item">
-                                <div class="widget-icon-box bg-light text-muted">
-                                    <i class="bi bi-clipboard-check"></i>
+                                <div class="widget-icon-box bg-light text-info">
+                                    <i class="bi bi-calendar-event"></i>
                                 </div>
                                 <div class="widget-content">
-                                    <div class="widget-title">Công bố kết quả phản biện</div>
-                                    <div class="widget-meta">Ngày 30/05/2026</div>
+                                    <div class="widget-title">Lịch bảo vệ hội đồng</div>
+                                    <div class="widget-meta" th:text="${lichBaoVe != null and lichBaoVe.thoiGian != null ? #temporals.format(lichBaoVe.thoiGian, 'HH:mm dd/MM/yyyy') : 'Chưa xếp lịch'}">Chưa xếp lịch</div>
                                 </div>
                             </li>
-
                             <li class="widget-item">
-                                <div class="widget-icon-box bg-light text-muted">
-                                    <i class="bi bi-award"></i>
+                                <div class="widget-icon-box bg-light text-success">
+                                    <i class="bi bi-trophy"></i>
                                 </div>
                                 <div class="widget-content">
-                                    <div class="widget-title">Lễ bảo vệ chính thức</div>
-                                    <div class="widget-meta">Ngày 15/06/2026</div>
+                                    <div class="widget-title">Điểm tổng kết ĐATN</div>
+                                    <div class="widget-meta" th:text="${ketQua != null ? ketQua.diem + ' (' + ketQua.xepLoai + ')' : 'Chưa công bố'}">Chưa công bố</div>
                                 </div>
                             </li>
                         </ul>

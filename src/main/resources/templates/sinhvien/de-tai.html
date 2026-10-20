@@ -48,7 +48,8 @@
                             <i class="bi bi-check-circle-fill me-1"></i> Đã đăng ký
                         </span>
                     </div>
-                    <form th:action="@{'/sinh-vien/de-tai/huy/' + ${currentHoSo.deTai.deTaiId}}" method="post"
+                    <form th:if="${currentHoSo.trangThai == 'CHO_DUYET' or currentHoSo.trangThai == 'YEU_CAU_CHINH_SUA'}"
+                          th:action="@{'/sinh-vien/de-tai/huy/' + ${currentHoSo.deTai.deTaiId}}" method="post"
                           onsubmit="return confirm('Bạn có chắc chắn muốn hủy đăng ký đề tài này để chọn đề tài khác?');">
                         <button type="submit" class="btn btn-sm btn-outline-danger py-1 px-3">
                             <i class="bi bi-x-circle me-1"></i> Hủy đăng ký

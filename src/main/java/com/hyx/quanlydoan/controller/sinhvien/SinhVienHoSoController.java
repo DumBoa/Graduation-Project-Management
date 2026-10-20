@@ -72,10 +72,21 @@ public class SinhVienHoSoController {
     public String capNhatHoSo(@PathVariable("id") Integer id,
                              @RequestParam("filePath") String filePath,
                              @RequestParam(value = "ghiChu", required = false) String ghiChu,
+                             Authentication auth,
                              RedirectAttributes redirectAttributes) {
+        String username = auth != null ? auth.getName() : "";
+        Optional<SinhVien> svOpt = sinhVienRepository.findByTaiKhoan_TenDangNhap(username);
+
+        if (svOpt.isEmpty()) {
+            redirectAttributes.addFlashAttribute("errorMessage", "Không tìm thấy thông tin sinh viên của bạn!");
+            return "redirect:/sinh-vien/ho-so";
+        }
+
         try {
-            hoSoService.capNhatHoSo(id, filePath, ghiChu);
+            hoSoService.capNhatHoSo(id, svOpt.get().getSinhVienId(), filePath, ghiChu);
             redirectAttributes.addFlashAttribute("successMessage", "Cập nhật và nộp lại báo cáo thành công!");
+        } catch (IllegalStateException | IllegalArgumentException e) {
+            redirectAttributes.addFlashAttribute("errorMessage", e.getMessage());
         } catch (Exception e) {
             redirectAttributes.addFlashAttribute("errorMessage", "Lỗi cập nhật hồ sơ: " + e.getMessage());
         }
