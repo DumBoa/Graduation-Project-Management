@@ -34,6 +34,9 @@
 - **Tested Core Logic:** 16 JUnit 5 + Mockito unit tests and Spring Boot context test verifying grading math, state locks, and conflict-of-interest rules.
 
 ---
+<img width="1482" height="732" alt="Screenshot 2026-12-08 104107" src="https://github.com/user-attachments/assets/cff215b3-e43b-4213-8267-9a834b071d1e" />
+
+<img width="1465" height="732" alt="Screenshot 2026-12-08 104127" src="https://github.com/user-attachments/assets/221bb814-3d87-4479-ae49-23c1f453d2ce" />
 
 ## 🛠 Tech Stack
 
